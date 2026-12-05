@@ -2,7 +2,6 @@ package ru.ifmo.se.api.application.analytics
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
 import ru.ifmo.se.api.domain.analytics.ActivityMetrics
 import ru.ifmo.se.api.domain.analytics.AnalyticsNotFoundException
 import ru.ifmo.se.api.domain.analytics.CoderReport
@@ -13,6 +12,7 @@ import ru.ifmo.se.api.domain.analytics.ProductivityPoint
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters

@@ -1,9 +1,9 @@
 [versions]
 java = "21"
+common = "0.1.1"
 kotlin = "2.4.21"
 spring-boot = "4.1.2"
 spring-dependency-management = "1.1.7"
-jjwt = "0.12.6"
 aws-sdk = "2.29.52"
 uuid-creator = "6.1.1"
 ktlint = "1.8.0"
@@ -25,9 +25,7 @@ jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" 
 postgresql = { module = "org.postgresql:postgresql" }
 spring-boot-docker-compose = { module = "org.springframework.boot:spring-boot-docker-compose" }
 
-jjwt-api = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jjwt" }
-jjwt-impl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jjwt" }
-jjwt-jackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jjwt" }
+common = { module = "ru.ifmo.se:common", version.ref = "common" }
 aws-s3 = { module = "software.amazon.awssdk:s3", version.ref = "aws-sdk" }
 uuid-creator = { module = "com.github.f4b6a3:uuid-creator", version.ref = "uuid-creator" }
 
@@ -44,7 +42,6 @@ spring-boot-starters = [
     "spring-boot-starter-data-redis",
     "spring-boot-starter-cache",
 ]
-jjwt-runtime = ["jjwt-impl", "jjwt-jackson"]
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

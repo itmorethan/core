@@ -2,7 +2,6 @@ package ru.ifmo.se.api.application.analytics
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.analytics.ActivityMetrics
 import ru.ifmo.se.api.domain.analytics.CoderReport
 import ru.ifmo.se.api.domain.analytics.CoderReportId
@@ -10,6 +9,7 @@ import ru.ifmo.se.api.domain.analytics.CoderReportRepository
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRepository
 import ru.ifmo.se.api.domain.person.PersonRole
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.LocalDate
 import java.time.ZoneId
 

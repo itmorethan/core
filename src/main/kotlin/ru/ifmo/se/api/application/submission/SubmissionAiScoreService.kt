@@ -2,9 +2,9 @@ package ru.ifmo.se.api.application.submission
 
 import org.springframework.scheduling.annotation.Async
 import org.springframework.stereotype.Service
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.submission.SubmissionId
 import ru.ifmo.se.api.domain.submission.SubmissionRepository
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 @WriteDataAccess

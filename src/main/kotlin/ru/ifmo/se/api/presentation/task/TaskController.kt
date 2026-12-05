@@ -20,17 +20,16 @@ import ru.ifmo.se.api.application.task.CreateTaskCommand
 import ru.ifmo.se.api.application.task.TaskService
 import ru.ifmo.se.api.application.task.UpdateTaskCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.task.TaskBadRequestException
 import ru.ifmo.se.api.domain.task.TaskFilter
 import ru.ifmo.se.api.domain.task.TaskId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

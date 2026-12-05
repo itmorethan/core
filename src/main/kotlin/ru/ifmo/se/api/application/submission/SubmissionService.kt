@@ -3,8 +3,6 @@ package ru.ifmo.se.api.application.submission
 import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.application.common.inTransaction
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
@@ -32,6 +30,8 @@ import ru.ifmo.se.api.domain.submission.SubmissionStatus
 import ru.ifmo.se.api.domain.task.TaskNotFoundException
 import ru.ifmo.se.api.domain.task.TaskNotPartOfContestException
 import ru.ifmo.se.api.domain.task.TaskRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
 
 @Service

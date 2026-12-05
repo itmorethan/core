@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.interview
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.interview.InterviewBadRequestException
 import ru.ifmo.se.api.domain.interview.InterviewDecision
 import ru.ifmo.se.api.domain.interview.InterviewFeedback
@@ -22,6 +20,8 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class InterviewFeedbackService(

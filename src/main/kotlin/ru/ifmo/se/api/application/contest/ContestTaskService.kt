@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.contest
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.application.task.TaskDetails
 import ru.ifmo.se.api.domain.contest.ContestAlreadyStartedException
 import ru.ifmo.se.api.domain.contest.ContestId
@@ -16,6 +14,8 @@ import ru.ifmo.se.api.domain.person.PersonRepository
 import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.task.TaskNotFoundException
 import ru.ifmo.se.api.domain.task.TaskRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
 
 @Service

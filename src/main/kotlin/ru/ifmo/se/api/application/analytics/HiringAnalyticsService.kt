@@ -2,7 +2,6 @@ package ru.ifmo.se.api.application.analytics
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
 import ru.ifmo.se.api.domain.analytics.AnalyticsNotFoundException
 import ru.ifmo.se.api.domain.analytics.HiringAnalyticsRepository
 import ru.ifmo.se.api.domain.analytics.HiringStatistics
@@ -10,6 +9,7 @@ import ru.ifmo.se.api.domain.organization.CompanyRepository
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import java.time.LocalDate
 
 @Service

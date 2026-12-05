@@ -3,8 +3,6 @@ package ru.ifmo.se.api.application.task
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.application.common.inTransaction
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.person.Person
@@ -16,6 +14,8 @@ import ru.ifmo.se.api.domain.task.Test
 import ru.ifmo.se.api.domain.task.TestId
 import ru.ifmo.se.api.domain.task.TestNotFoundException
 import ru.ifmo.se.api.domain.task.TestRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
 
 @Service

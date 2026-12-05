@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.person
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.application.common.inTransaction
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.Resume
@@ -13,6 +11,8 @@ import ru.ifmo.se.api.domain.person.ResumeNotFoundException
 import ru.ifmo.se.api.domain.person.ResumeRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class ResumeService(
