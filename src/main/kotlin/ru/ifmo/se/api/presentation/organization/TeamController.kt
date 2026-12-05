@@ -20,7 +20,6 @@ import ru.ifmo.se.api.application.organization.CreateTeamCommand
 import ru.ifmo.se.api.application.organization.TeamService
 import ru.ifmo.se.api.application.organization.UpdateTeamCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.organization.TeamBadRequestException
 import ru.ifmo.se.api.domain.organization.TeamFilter

@@ -7,7 +7,6 @@ import ru.ifmo.se.api.domain.analytics.CoderReportId
 import ru.ifmo.se.api.domain.analytics.CoderReportRepository
 import ru.ifmo.se.api.domain.person.PersonId
 import java.time.LocalDate
-import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 
 @Repository

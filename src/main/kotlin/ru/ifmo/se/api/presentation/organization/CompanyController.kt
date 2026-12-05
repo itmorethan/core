@@ -19,7 +19,6 @@ import ru.ifmo.se.api.application.organization.CompanyService
 import ru.ifmo.se.api.application.organization.CreateCompanyCommand
 import ru.ifmo.se.api.application.organization.UpdateCompanyCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.CompanyBadRequestException
 import ru.ifmo.se.api.domain.organization.CompanyFilter
 import ru.ifmo.se.api.domain.organization.CompanyId

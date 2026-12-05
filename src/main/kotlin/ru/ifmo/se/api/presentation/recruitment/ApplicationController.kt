@@ -22,7 +22,6 @@ import ru.ifmo.se.api.application.recruitment.CreateApplicationCommand
 import ru.ifmo.se.api.application.recruitment.HireCandidateCommand
 import ru.ifmo.se.api.application.recruitment.UpdateApplicationStatusCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.Person

@@ -22,7 +22,6 @@ import ru.ifmo.se.api.application.person.PersonService
 import ru.ifmo.se.api.application.person.UpdatePersonCommand
 import ru.ifmo.se.api.application.person.UpdateProfileCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.person.Person
