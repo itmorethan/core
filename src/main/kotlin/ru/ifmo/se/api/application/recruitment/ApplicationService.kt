@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.recruitment
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.application.vacancy.UpdateVacancyStatusCommand
 import ru.ifmo.se.api.application.vacancy.VacancyService
 import ru.ifmo.se.api.domain.common.PageQuery
@@ -35,6 +33,8 @@ import ru.ifmo.se.api.domain.recruitment.VacancyNotOpenException
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class ApplicationService(

@@ -22,7 +22,6 @@ import ru.ifmo.se.api.application.recruitment.CreateApplicationCommand
 import ru.ifmo.se.api.application.recruitment.HireCandidateCommand
 import ru.ifmo.se.api.application.recruitment.UpdateApplicationStatusCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.Person
@@ -34,12 +33,12 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationFilter
 import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
 import ru.ifmo.se.api.domain.vacancy.VacancyId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
 import ru.ifmo.se.api.presentation.person.PersonResponse
 import ru.ifmo.se.api.presentation.person.PersonResponseMapper
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

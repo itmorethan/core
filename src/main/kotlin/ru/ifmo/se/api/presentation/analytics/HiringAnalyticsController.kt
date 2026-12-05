@@ -11,7 +11,7 @@ import ru.ifmo.se.api.application.analytics.HiringAnalyticsService
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
+import ru.ifmo.se.common.security.RequiresRole
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID

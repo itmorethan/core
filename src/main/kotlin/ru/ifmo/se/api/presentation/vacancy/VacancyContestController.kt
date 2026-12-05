@@ -14,9 +14,9 @@ import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.vacancy.VacancyId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.contest.ContestResponse
 import ru.ifmo.se.api.presentation.contest.ContestResponseMapper
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

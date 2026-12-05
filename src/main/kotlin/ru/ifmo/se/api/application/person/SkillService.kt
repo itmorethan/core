@@ -2,13 +2,13 @@ package ru.ifmo.se.api.application.person
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.Skill
 import ru.ifmo.se.api.domain.person.SkillId
 import ru.ifmo.se.api.domain.person.SkillNotFoundException
 import ru.ifmo.se.api.domain.person.SkillRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class SkillService(

@@ -20,7 +20,6 @@ import ru.ifmo.se.api.application.organization.CreateTeamCommand
 import ru.ifmo.se.api.application.organization.TeamService
 import ru.ifmo.se.api.application.organization.UpdateTeamCommand
 import ru.ifmo.se.api.domain.common.PageQuery
-import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.organization.TeamBadRequestException
 import ru.ifmo.se.api.domain.organization.TeamFilter
@@ -28,10 +27,10 @@ import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRole
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

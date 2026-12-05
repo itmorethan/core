@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.contest
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.contest.Contest
@@ -13,6 +11,8 @@ import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.person.Person
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
 
 @Service

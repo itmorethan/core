@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.person
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.person.Form
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.FormLockedException
@@ -12,6 +10,8 @@ import ru.ifmo.se.api.domain.person.FormRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class FormService(
