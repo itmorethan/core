@@ -33,12 +33,12 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationFilter
 import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
 import ru.ifmo.se.api.domain.vacancy.VacancyId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
 import ru.ifmo.se.api.presentation.person.PersonResponse
 import ru.ifmo.se.api.presentation.person.PersonResponseMapper
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

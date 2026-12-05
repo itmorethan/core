@@ -19,7 +19,7 @@ import ru.ifmo.se.api.application.person.SkillService
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.person.SkillId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

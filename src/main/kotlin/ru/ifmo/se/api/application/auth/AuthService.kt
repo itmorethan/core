@@ -2,8 +2,6 @@ package ru.ifmo.se.api.application.auth
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.auth.InvalidCredentialsException
 import ru.ifmo.se.api.domain.auth.InvalidRefreshTokenException
 import ru.ifmo.se.api.domain.auth.RefreshToken
@@ -12,6 +10,8 @@ import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRepository
 import ru.ifmo.se.api.domain.person.PersonRole
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
 
 @Service

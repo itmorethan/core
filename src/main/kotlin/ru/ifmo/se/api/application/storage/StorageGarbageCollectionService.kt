@@ -1,7 +1,7 @@
 package ru.ifmo.se.api.application.storage
 
 import org.springframework.stereotype.Service
-import ru.ifmo.se.api.application.common.WriteDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Duration
 import java.time.Instant
 

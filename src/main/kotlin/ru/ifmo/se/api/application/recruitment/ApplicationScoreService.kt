@@ -2,7 +2,6 @@ package ru.ifmo.se.api.application.recruitment
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.contest.LeaderboardEntry
@@ -17,6 +16,7 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationScoreExceptions
 import ru.ifmo.se.api.domain.recruitment.ApplicationScoreRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 
 @Service
 @ReadOnlyDataAccess

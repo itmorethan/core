@@ -24,10 +24,9 @@ import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
-import java.net.URI
+import ru.ifmo.se.common.security.RequiresRole
 import java.time.Instant
 import java.util.UUID
 

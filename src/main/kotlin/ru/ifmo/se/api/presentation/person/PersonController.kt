@@ -29,12 +29,12 @@ import ru.ifmo.se.api.domain.person.PersonBadRequestException
 import ru.ifmo.se.api.domain.person.PersonFilter
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRole
-import ru.ifmo.se.api.infrastructure.security.annotation.Authenticated
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.auth.PasswordChangeRequest
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
+import ru.ifmo.se.common.security.Authenticated
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

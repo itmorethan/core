@@ -23,10 +23,10 @@ import ru.ifmo.se.api.domain.organization.CompanyBadRequestException
 import ru.ifmo.se.api.domain.organization.CompanyFilter
 import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.PersonRole
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

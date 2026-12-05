@@ -34,12 +34,12 @@ import ru.ifmo.se.api.domain.vacancy.VacancyBadRequestException
 import ru.ifmo.se.api.domain.vacancy.VacancyFilter
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.api.presentation.common.toSortDirectionOrNull
 import ru.ifmo.se.api.presentation.contest.LeaderboardEntryResponse
 import ru.ifmo.se.api.presentation.contest.LeaderboardResponseMapper
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

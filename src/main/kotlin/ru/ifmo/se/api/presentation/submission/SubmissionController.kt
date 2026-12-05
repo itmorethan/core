@@ -28,9 +28,9 @@ import ru.ifmo.se.api.domain.submission.SubmissionFilter
 import ru.ifmo.se.api.domain.submission.SubmissionId
 import ru.ifmo.se.api.domain.submission.SubmissionStatus
 import ru.ifmo.se.api.domain.task.TaskId
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
+import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
 @Validated

@@ -13,7 +13,7 @@ import ru.ifmo.se.api.domain.analytics.Granularity
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRole
-import ru.ifmo.se.api.infrastructure.security.annotation.RequiresRole
+import ru.ifmo.se.common.security.RequiresRole
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID

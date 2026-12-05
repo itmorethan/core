@@ -2,13 +2,13 @@ package ru.ifmo.se.api.application.submission
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import ru.ifmo.se.api.application.common.ReadOnlyDataAccess
-import ru.ifmo.se.api.application.common.WriteDataAccess
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.submission.Language
 import ru.ifmo.se.api.domain.submission.LanguageId
 import ru.ifmo.se.api.domain.submission.LanguageNotFoundException
 import ru.ifmo.se.api.domain.submission.LanguageRepository
+import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
+import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class LanguageService(
