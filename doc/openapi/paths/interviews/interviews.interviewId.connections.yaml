@@ -12,11 +12,11 @@ post:
     Only the participants of the interview may connect: the candidate, the team lead and the employees
     invited by team lead.
   security:
-    - BearerAuth: [ CANDIDATE ]
-    - BearerAuth: [ HR ]
-    - BearerAuth: [ TEAM_LEAD ]
-    - BearerAuth: [ DEVELOPER ]
-    - BearerAuth: [ MANAGER ]
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ DEVELOPER ]
+    - CookieAuth: [ MANAGER ]
   responses:
     '201':
       description: Credentials of the live-coding session.

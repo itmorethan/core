@@ -11,7 +11,7 @@ put:
 
     Only the team lead who conducts the interview may invite participants.
   security:
-    - BearerAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ TEAM_LEAD ]
   responses:
     '200':
       description: The participant.
@@ -43,7 +43,7 @@ delete:
 
     Only the team lead who conducts the interview may remove participants.
   security:
-    - BearerAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ TEAM_LEAD ]
   responses:
     '204':
       description: The participant was removed.

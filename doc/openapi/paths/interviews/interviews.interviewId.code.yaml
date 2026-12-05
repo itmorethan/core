@@ -8,9 +8,9 @@ get:
     Text of the shared editor saved when the room was closed: on finishing, cancelling or when the time was over.
     It is removed together with the recording 1 month after the interview.
   security:
-    - BearerAuth: [ HR ]
-    - BearerAuth: [ TEAM_LEAD ]
-    - BearerAuth: [ ADMIN ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ ADMIN ]
   responses:
     '200':
       description: The final code.

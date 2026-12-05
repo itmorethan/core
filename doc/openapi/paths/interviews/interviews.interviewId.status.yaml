@@ -14,10 +14,9 @@ put:
 
     When the time of the interview is over, the room is closed and the code is saved automatically.
 
-    Only the team lead who conducts the interview or an administrator may change its status.
+    Only the team lead who conducts the interview may change its status.
   security:
     - CookieAuth: [ TEAM_LEAD ]
-    - CookieAuth: [ ADMIN ]
   requestBody:
     required: true
     content:

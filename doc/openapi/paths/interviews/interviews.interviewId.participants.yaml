@@ -10,12 +10,12 @@ get:
 
     Participants may view the list of the own interviews, HR - of the interviews of the company.
   security:
-    - BearerAuth: [ CANDIDATE ]
-    - BearerAuth: [ HR ]
-    - BearerAuth: [ TEAM_LEAD ]
-    - BearerAuth: [ DEVELOPER ]
-    - BearerAuth: [ MANAGER ]
-    - BearerAuth: [ ADMIN ]
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ DEVELOPER ]
+    - CookieAuth: [ MANAGER ]
+    - CookieAuth: [ ADMIN ]
   responses:
     '200':
       description: Participants sorted by the role and the name.

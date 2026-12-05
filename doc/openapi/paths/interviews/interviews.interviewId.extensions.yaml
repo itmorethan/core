@@ -11,7 +11,7 @@ post:
 
     Only the team lead who conducts the interview may extend it.
   security:
-    - BearerAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ TEAM_LEAD ]
   requestBody:
     required: true
     content:

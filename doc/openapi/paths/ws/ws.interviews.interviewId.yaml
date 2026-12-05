@@ -11,11 +11,11 @@ get:
 
     The recording page of the media server connects with `recorderToken` and gets read-only access.
   security:
-    - BearerAuth: [ CANDIDATE ]
-    - BearerAuth: [ HR ]
-    - BearerAuth: [ TEAM_LEAD ]
-    - BearerAuth: [ DEVELOPER ]
-    - BearerAuth: [ MANAGER ]
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ DEVELOPER ]
+    - CookieAuth: [ MANAGER ]
     - RecorderToken: [ ]
   parameters:
     - name: Upgrade
