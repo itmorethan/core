@@ -2,8 +2,8 @@ package ru.ifmo.se.api.application.contest
 
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Component
+import ru.ifmo.se.api.domain.contest.Contest
 import ru.ifmo.se.api.domain.contest.ContestAttempt
-import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 
@@ -11,8 +11,8 @@ import ru.ifmo.se.api.domain.person.PersonRole
 class ContestAttemptPolicy {
     fun checkCanView(
         caller: Person,
+        contest: Contest,
         isParticipant: Boolean,
-        contestCompanyIds: Set<CompanyId>,
     ) {
         if (caller.role == PersonRole.ADMIN) return
 
@@ -27,11 +27,8 @@ class ContestAttemptPolicy {
             throw AccessDeniedException("Access is denied.")
         }
 
-        val companyId = caller.companyId
-        if (contestCompanyIds.isNotEmpty() && companyId != null) {
-            if (companyId !in contestCompanyIds) {
-                throw AccessDeniedException("Access is denied. You can only view attempts for contests of your own company.")
-            }
+        if (caller.companyId != contest.companyId) {
+            throw AccessDeniedException("Access is denied. You can only view attempts for contests of your own company.")
         }
     }
 
