@@ -18,6 +18,11 @@ get:
       schema:
         type: string
         format: uuid
+    - name: contestAttemptId
+      in: query
+      schema:
+        type: string
+        format: uuid
     - name: taskId
       in: query
       schema:
@@ -89,7 +94,7 @@ post:
             $ref: "../../openapi.yaml#/components/schemas/Problem"
     '409':
       description: |
-        The contest is not running or the attempts for the task are exhausted.
+        No active participation attempt for the contest or the attempts for the task are exhausted.
       content:
         application/problem+json:
           schema:

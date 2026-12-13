@@ -1,15 +1,24 @@
 type: object
-required: [ name, scheduledTime, duration ]
+required: [ name, duration ]
 properties:
   name:
     type: string
     minLength: 1
     maxLength: 255
-  scheduledTime:
-    type: string
-    format: date-time
   duration:
     type: string
     format: duration
-    description: Must be positive.
+    description: Duration of each participation attempt. Must be positive.
     examples: [ PT3H ]
+  maxAttempts:
+    type: integer
+    format: int32
+    minimum: 1
+    default: 1
+    description: Maximum number of participation attempts allowed per candidate.
+  companyId:
+    type: string
+    format: uuid
+    description: |
+      Company to bind the contest to on creation. Required for administrators;
+      ignored for team leads (taken from their own company) and on updates.

@@ -1,7 +1,6 @@
 $kind: http-request
 name: 33. Сдача решения задачи (POST /api/submissions)
-description: 'Отправка кода решения: сохранение снимка в S3, постановка в Redis Streams
-  и триггер анализа Gemini AI.'
+description: 'Отправка кода решения в рамках активной попытки участия: сохранение снимка в S3, постановка в Redis Streams и триггер анализа Gemini AI.'
 url: '{{baseUrl}}/api/submissions'
 method: POST
 headers:
@@ -17,18 +16,6 @@ body:
       "sourceCode": "import sys\n\ndef main():\n    tokens = sys.stdin.read().split()\n    if len(tokens) >= 2:\n        print(int(tokens[0]) + int(tokens[1]))\n\nif __name__ == '__main__':\n    main()\n"
     }
 scripts:
-- type: beforeRequest
-  code: |-
-    const startTimeStr = pm.environment.get('contestStartTime');
-    if (startTimeStr) {
-        const diff = new Date(startTimeStr).getTime() - Date.now();
-        if (diff > 0) {
-            const waitMs = diff + 1500;
-            const start = Date.now();
-            while (Date.now() - start < waitMs) {}
-        }
-    }
-  language: text/javascript
 - type: afterResponse
   code: |-
     pm.test('Статус ответа 201 Created', function () {
@@ -37,6 +24,9 @@ scripts:
     if (pm.response.code === 201) {
         const data = pm.response.json();
         pm.environment.set('submissionId', data.id);
+        pm.test('Сабмишен привязан к активной попытке участия', function () {
+            pm.expect(data.contestAttemptId).to.eql(pm.environment.get('contestAttemptId'));
+        });
     }
 
     // Задержка 10 секунд для асинхронной обработки решения тестирующей системой и AI-оценки

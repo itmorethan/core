@@ -3,13 +3,13 @@ delete:
   operationId: deleteSession
   summary: Sign out
   description: |
-    Ends the current session by revoking the refresh token from the `refreshToken` cookie
-    and expiring both `accessToken` and `refreshToken` cookies.
+    Idempotently ends the current session by revoking the refresh token from the `refreshToken`
+    cookie (if present and valid) and expiring both `accessToken` and `refreshToken` cookies.
   security: [ ]
   parameters:
     - name: refreshToken
       in: cookie
-      required: true
+      required: false
       description: Refresh token of the current session.
       schema:
         type: string
@@ -19,9 +19,3 @@ delete:
       headers:
         Set-Cookie:
           $ref: "../../openapi.yaml#/components/headers/ClearAuthCookies"
-    '401':
-      description: The refresh token is missing, expired, or revoked.
-      content:
-        application/problem+json:
-          schema:
-            $ref: "../../openapi.yaml#/components/schemas/Problem"

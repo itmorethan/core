@@ -57,7 +57,7 @@ interface JpaApplicationRepository :
             LEFT JOIN contest_tasks ct ON c.contest_id = ct.contest_id
             LEFT JOIN candidate_submissions cs ON c.contest_id = cs.contest_id
             WHERE vc.vacancy_id = :vacancyId
-            ORDER BY c.scheduled_time ASC, c.contest_id ASC
+            ORDER BY c.contest_id ASC
         """,
         nativeQuery = true,
     )

@@ -20,17 +20,15 @@ class VacancyPolicy {
         caller: Person?,
         filter: VacancyFilter,
     ): VacancyFilter? {
-        val requestedStatus = filter.status ?: VacancyStatus.OPEN
-
         if (caller == null || caller.role == PersonRole.CANDIDATE || caller.role == PersonRole.DEVELOPER) {
-            if (requestedStatus != VacancyStatus.OPEN) {
+            if (filter.status != null && filter.status != VacancyStatus.OPEN) {
                 return null
             }
             return filter.copy(status = VacancyStatus.OPEN)
         }
 
         if (caller.role == PersonRole.ADMIN) {
-            return filter.copy(status = requestedStatus)
+            return filter
         }
 
         val companyId = caller.companyId ?: return null
@@ -38,10 +36,10 @@ class VacancyPolicy {
             return null
         }
 
-        return if (requestedStatus != VacancyStatus.OPEN) {
-            filter.copy(companyId = companyId, status = requestedStatus)
-        } else {
+        return if (filter.status == VacancyStatus.OPEN) {
             filter.copy(status = VacancyStatus.OPEN)
+        } else {
+            filter.copy(companyId = companyId)
         }
     }
 

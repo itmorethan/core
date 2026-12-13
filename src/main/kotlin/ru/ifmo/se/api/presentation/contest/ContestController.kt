@@ -23,13 +23,13 @@ import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
+import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.common.security.RequiresRole
-import java.time.Instant
 import java.util.UUID
 
 @Validated
@@ -44,29 +44,28 @@ class ContestController(
         PersonRole.CANDIDATE,
         PersonRole.HR,
         PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun listContests(
         @AuthenticationPrincipal currentPerson: Person,
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
-        @RequestParam(name = "from", required = false) from: Instant?,
-        @RequestParam(name = "to", required = false) to: Instant?,
         @RequestParam(required = false) vacancyId: UUID?,
+        @RequestParam(required = false) companyId: UUID?,
     ): ResponseEntity<PageResponse<ContestResponse>> {
         val pageQuery =
             PageQuery(
                 pageNumber = page,
                 pageSize = size,
-                sortBy = "scheduledTime",
+                sortBy = "id",
                 sortOrder = SortDirection.ASC,
             )
 
         val filter =
             ContestFilter(
-                dateFrom = from,
-                dateTo = to,
-                vacancyId = vacancyId?.let { VacancyId(it) },
+                vacancyId = vacancyId?.let(::VacancyId),
+                companyId = companyId?.let(::CompanyId),
             )
 
         val pageResult = contestService.getContests(currentPerson, pageQuery, filter)
@@ -82,8 +81,9 @@ class ContestController(
         val command =
             CreateContestCommand(
                 name = request.name,
-                scheduledTime = request.scheduledTime,
                 duration = request.duration,
+                maxAttempts = request.maxAttempts,
+                companyId = request.companyId?.let(::CompanyId),
             )
         val created = contestService.createContest(currentPerson, command)
         return ResponseEntity.status(HttpStatus.CREATED).body(contestResponseMapper.toResponse(created))
@@ -94,6 +94,7 @@ class ContestController(
         PersonRole.CANDIDATE,
         PersonRole.HR,
         PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun getContest(
@@ -114,8 +115,8 @@ class ContestController(
         val command =
             UpdateContestCommand(
                 name = request.name,
-                scheduledTime = request.scheduledTime,
                 duration = request.duration,
+                maxAttempts = request.maxAttempts,
             )
         val updated = contestService.updateContest(currentPerson, ContestId(contestId), command)
         return ResponseEntity.ok(contestResponseMapper.toResponse(updated))

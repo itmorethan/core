@@ -10,13 +10,13 @@ import ru.ifmo.se.api.domain.task.Task
 class TaskPolicy {
     fun checkCanView(
         caller: Person,
-        isParticipantOfRunningContest: Boolean,
+        hasActiveAttempt: Boolean,
     ) {
         if (caller.role == PersonRole.ADMIN || caller.role == PersonRole.TEAM_LEAD) return
 
         if (caller.role == PersonRole.CANDIDATE) {
-            if (!isParticipantOfRunningContest) {
-                throw AccessDeniedException("Access is denied. Candidates may only view tasks of running contests they participate in.")
+            if (!hasActiveAttempt) {
+                throw AccessDeniedException("Access is denied. Candidates may only view tasks during an active contest attempt.")
             }
             return
         }

@@ -2,12 +2,14 @@ package ru.ifmo.se.api.infrastructure.postgres.submission
 
 import jakarta.persistence.EntityManager
 import org.springframework.stereotype.Component
+import ru.ifmo.se.api.domain.contest.ContestAttemptId
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.submission.LanguageId
 import ru.ifmo.se.api.domain.submission.Submission
 import ru.ifmo.se.api.domain.submission.SubmissionId
 import ru.ifmo.se.api.domain.task.TaskId
+import ru.ifmo.se.api.infrastructure.postgres.contest.ContestAttemptEntity
 import ru.ifmo.se.api.infrastructure.postgres.contest.ContestEntity
 import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
 import ru.ifmo.se.api.infrastructure.postgres.task.TaskEntity
@@ -22,6 +24,7 @@ class SubmissionEntityMapper(
             id = SubmissionId(entity.id),
             senderId = PersonId(entity.sender.id),
             contestId = ContestId(entity.contest.id),
+            contestAttemptId = ContestAttemptId(entity.contestAttempt.id),
             taskId = TaskId(entity.task.id),
             languageId = LanguageId(entity.language.id),
             snapshotS3key = entity.snapshotS3key,
@@ -40,6 +43,7 @@ class SubmissionEntityMapper(
             id = domain.id.value,
             sender = entityManager.getReference(PersonEntity::class.java, domain.senderId.value),
             contest = entityManager.getReference(ContestEntity::class.java, domain.contestId.value),
+            contestAttempt = entityManager.getReference(ContestAttemptEntity::class.java, domain.contestAttemptId.value),
             task = entityManager.getReference(TaskEntity::class.java, domain.taskId.value),
             language = entityManager.getReference(LanguageEntity::class.java, domain.languageId.value),
             snapshotS3key = domain.snapshotS3key,

@@ -1,0 +1,66 @@
+parameters:
+  - $ref: "../../openapi.yaml#/components/parameters/ContestId"
+get:
+  tags: [ Contests ]
+  operationId: listContestAttempts
+  summary: List participation attempts of a contest
+  description: |
+    A candidate sees only their own attempts for contests they participate in.
+    Internal users see attempts for contests attached to their company's vacancies (optionally filtered by `personId`).
+  security:
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ MANAGER ]
+    - CookieAuth: [ ADMIN ]
+  parameters:
+    - name: personId
+      in: query
+      description: Optional filter by candidate ID (ignored for candidates).
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: List of contest participation attempts.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../openapi.yaml#/components/schemas/ContestAttempt"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+post:
+  tags: [ Contests ]
+  operationId: startContestAttempt
+  summary: Start a contest participation attempt
+  description: |
+    Starts a new timed participation attempt for the current candidate.
+    Each attempt runs for `contest.duration` from the moment it starts.
+  security:
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ ADMIN ]
+  responses:
+    '201':
+      description: The participation attempt was started.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ContestAttempt"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    '409':
+      description: An active attempt already exists or the maximum number of attempts has been reached.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"

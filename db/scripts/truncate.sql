@@ -4,6 +4,7 @@ TRUNCATE TABLE
     contest_task,
     runner_server,
     submission,
+    contest_attempt,
     language,
     test,
     task,

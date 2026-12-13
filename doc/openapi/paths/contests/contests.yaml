@@ -3,26 +3,31 @@ get:
   operationId: listContests
   summary: List contests
   description: |
-    A candidate sees only the contests they participate in, internal users see the contests
-    attached to vacancies of their own company, and administrators see all contests.
+    A candidate sees only the contests they participate in, internal users see all contests
+    belonging to their own company, and administrators see all contests.
   security:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ HR ]
     - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ MANAGER ]
     - CookieAuth: [ ADMIN ]
   parameters:
     - $ref: "../../openapi.yaml#/components/parameters/PageNumber"
     - $ref: "../../openapi.yaml#/components/parameters/PageSize"
-    - $ref: "../../openapi.yaml#/components/parameters/DateFrom"
-    - $ref: "../../openapi.yaml#/components/parameters/DateTo"
     - name: vacancyId
       in: query
       schema:
         type: string
         format: uuid
+    - name: companyId
+      in: query
+      description: Filter by company ID (administrators only; overridden by caller's company for internal users).
+      schema:
+        type: string
+        format: uuid
   responses:
     '200':
-      description: A page of contests sorted by the start time.
+      description: A page of contests.
       content:
         application/json:
           schema:

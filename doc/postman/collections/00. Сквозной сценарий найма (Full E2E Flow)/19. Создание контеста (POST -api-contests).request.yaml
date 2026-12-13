@@ -1,6 +1,6 @@
 $kind: http-request
 name: 19. Создание контеста (POST /api/contests)
-description: Создание контеста (длительность ISO-8601, например PT4H).
+description: Создание открытого контеста с длительностью попытки (ISO-8601, например PT4H) и настраиваемым числом попыток участия.
 url: '{{baseUrl}}/api/contests'
 method: POST
 headers:
@@ -11,16 +11,10 @@ body:
   content: |-
     {
       "name": "Отборочный контест Backend Kotlin",
-      "scheduledTime": "{{contestStartTime}}",
-      "duration": "PT4H"
+      "duration": "PT4H",
+      "maxAttempts": 2
     }
 scripts:
-- type: beforeRequest
-  code: |-
-    const now = new Date();
-    const futureStart = new Date(now.getTime() + 20000);
-    pm.environment.set('contestStartTime', futureStart.toISOString());
-  language: text/javascript
 - type: afterResponse
   code: |-
     pm.test('Статус ответа 201 Created', function () {
@@ -29,6 +23,10 @@ scripts:
     if (pm.response.code === 201) {
         const data = pm.response.json();
         pm.environment.set('contestId', data.id);
+        pm.test('Параметр maxAttempts и привязка к компании сохранены корректно', function () {
+            pm.expect(data.maxAttempts).to.eql(2);
+            pm.expect(data.companyId).to.eql(pm.environment.get('companyId'));
+        });
     }
   language: text/javascript
 order: 19000

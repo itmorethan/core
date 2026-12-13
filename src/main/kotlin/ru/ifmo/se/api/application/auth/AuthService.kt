@@ -75,18 +75,10 @@ class AuthService(
     }
 
     fun logout(refreshToken: String?) {
-        if (refreshToken.isNullOrBlank()) {
-            throw InvalidRefreshTokenException()
-        }
+        if (refreshToken.isNullOrBlank()) return
 
         val hash = tokenHasher.hash(refreshToken)
-        val token =
-            refreshTokenRepository.consumeByTokenHash(hash)
-                ?: throw InvalidRefreshTokenException()
-
-        if (token.revoked) {
-            throw InvalidRefreshTokenException()
-        }
+        refreshTokenRepository.consumeByTokenHash(hash)
     }
 
     private fun issueTokens(person: Person): AuthResult {

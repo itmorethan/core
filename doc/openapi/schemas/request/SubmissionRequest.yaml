@@ -4,7 +4,7 @@ properties:
   contestId:
     type: string
     format: uuid
-    description: Identifier of a running contest the current candidate participates in.
+    description: Identifier of a contest in which the current candidate has an active participation attempt.
   taskId:
     type: string
     format: uuid

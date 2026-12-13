@@ -2,6 +2,7 @@ package ru.ifmo.se.api.application.vacancy
 
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Component
+import ru.ifmo.se.api.domain.contest.Contest
 import ru.ifmo.se.api.domain.organization.Team
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
@@ -43,9 +44,14 @@ class VacancyContestPolicy {
         caller: Person,
         vacancy: Vacancy,
         team: Team,
+        contest: Contest,
     ) {
         if (vacancy.status.isClosedOrArchived) {
             throw VacancyClosedOrArchivedException()
+        }
+
+        if (contest.companyId != team.companyId) {
+            throw AccessDeniedException("Only contests belonging to the vacancy's company may be attached.")
         }
 
         if (caller.role == PersonRole.ADMIN) {

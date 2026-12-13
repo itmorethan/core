@@ -7,7 +7,7 @@ get:
   description: |
     Candidates get only the tests that are not hidden, i.e. the examples of the statement.
 
-    A candidate must be a participant of a running contest with the task.
+    A candidate must have an active participation attempt in a contest containing the task.
   security:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ TEAM_LEAD ]

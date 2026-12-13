@@ -1,0 +1,31 @@
+type: object
+description: A candidate's timed participation attempt in a contest.
+required: [ id, contestId, personId, attemptNumber, startedAt, expiresAt, finishedAt, active ]
+properties:
+  id:
+    type: string
+    format: uuid
+  contestId:
+    type: string
+    format: uuid
+  personId:
+    type: string
+    format: uuid
+  attemptNumber:
+    type: integer
+    format: int32
+    minimum: 1
+  startedAt:
+    type: string
+    format: date-time
+  expiresAt:
+    type: string
+    format: date-time
+    description: Computed as `startedAt + contest.duration` when the attempt starts.
+  finishedAt:
+    type: [ string, "null" ]
+    format: date-time
+    description: Timestamp when the attempt was manually finished early, or `null`.
+  active:
+    type: boolean
+    description: True if `finishedAt` is `null` and the current time is before `expiresAt`.

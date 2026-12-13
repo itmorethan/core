@@ -834,14 +834,17 @@ CREATE TEMP TABLE gen_contest ON COMMIT DROP AS
 SELECT
     nextval('contest_contest_id_seq') AS contest_id,
     v.vacancy_id,
-    date_trunc('hour', v.created_at + (COALESCE(v.closed_at, NOW() + INTERVAL '30 days') - v.created_at) * (0.1 + 0.4 * random())) AS scheduled_time,
+    t.company_id,
+    date_trunc('hour', v.created_at + (COALESCE(v.closed_at, NOW() + INTERVAL '30 days') - v.created_at) * (0.1 + 0.4 * random())) AS base_time,
     make_interval(mins => pg_temp.pick(ARRAY[60, 90, 120, 120, 180, 180, 240, 300])) AS duration,
+    pg_temp.pick(ARRAY[1, 1, 2, 3]) AS max_attempts,
     3 + floor(random() * 5)::int AS task_count
 FROM gen_vacancy v
+         JOIN team t ON t.team_id = v.team_id
 WHERE v.final_status <> 'DRAFT' AND random() < 0.6;
 
-INSERT INTO contest (contest_id, name, scheduled_time, duration)
-SELECT contest_id, 'Contest #' || contest_id, scheduled_time, duration FROM gen_contest;
+INSERT INTO contest (contest_id, company_id, name, duration, max_attempts)
+SELECT contest_id, company_id, 'Contest #' || contest_id, duration, max_attempts FROM gen_contest;
 
 INSERT INTO vacancy_contest (vacancy_id, contest_id)
 SELECT vacancy_id, contest_id FROM gen_contest;
@@ -864,31 +867,47 @@ FROM gen_application a
 WHERE a.reached_contest
 ON CONFLICT DO NOTHING;
 
--- Посылки только по завершившимся контестам; задача решена, если последняя попытка - OK
+CREATE TEMP TABLE gen_contest_attempt ON COMMIT DROP AS
+SELECT
+    uuid_generate_v7() AS contest_attempt_id,
+    cp.contest_id,
+    cp.person_id,
+    1::smallint AS attempt_number,
+    c.base_time AS started_at,
+    c.base_time + c.duration AS expires_at,
+    c.duration
+FROM contest_participant cp
+         JOIN gen_contest c ON c.contest_id = cp.contest_id
+WHERE c.base_time + c.duration < NOW();
+
+INSERT INTO contest_attempt (contest_attempt_id, contest_id, person_id, attempt_number, started_at, expires_at, finished_at)
+SELECT contest_attempt_id, contest_id, person_id, attempt_number, started_at, expires_at, NULL
+FROM gen_contest_attempt;
+
+-- Посылки только по завершившимся попыткам участия; задача решена, если последняя попытка - OK
 CREATE TEMP TABLE gen_submission ON COMMIT DROP AS
 WITH pt AS MATERIALIZED (
     SELECT
-        cp.person_id,
-        cp.contest_id,
+        ca.person_id,
+        ca.contest_id,
+        ca.contest_attempt_id,
         ct.task_id,
-        c.scheduled_time,
-        c.duration,
+        ca.started_at,
+        ca.duration,
         t.time_limit,
         t.memory_limit,
         1 + floor(random() * 8)::int AS attempts,
         random() AS r_try,
         random() < 0.65 AS solved
-    FROM contest_participant cp
-             JOIN gen_contest c ON c.contest_id = cp.contest_id
-             JOIN contest_task ct ON ct.contest_id = cp.contest_id
+    FROM gen_contest_attempt ca
+             JOIN contest_task ct ON ct.contest_id = ca.contest_id
              JOIN task t ON t.task_id = ct.task_id
-    WHERE c.scheduled_time + c.duration < NOW()
 ), s AS MATERIALIZED (
     SELECT
         nextval('submission_submission_id_seq') AS submission_id,
         pt.*,
         g.attempt,
-        pt.scheduled_time + pt.duration * ((g.attempt - 1 + random()) / pt.attempts) AS submitted_at,
+        pt.started_at + pt.duration * ((g.attempt - 1 + random()) / pt.attempts) AS submitted_at,
         1 + floor(power(random(), 1.5) * (SELECT count(*) FROM gen_language))::int AS language_n,
         random() AS r_status
     FROM pt
@@ -918,11 +937,12 @@ FROM s
 
 ALTER TABLE submission DISABLE TRIGGER trg_increment_attempt_counter;
 
-INSERT INTO submission (submission_id, sender_id, contest_id, task_id, language_id, snapshot_s3key, status, attempt, ai_score, submitted_at)
+INSERT INTO submission (submission_id, sender_id, contest_id, contest_attempt_id, task_id, language_id, snapshot_s3key, status, attempt, ai_score, submitted_at)
 SELECT
     submission_id,
     person_id,
     contest_id,
+    contest_attempt_id,
     task_id,
     language_id,
     format('submissions/%s/sub_%s_%s_%s_att%s.%s', to_char(submitted_at, 'YYYY'), person_id, contest_id, task_id, attempt, ext),

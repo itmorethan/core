@@ -1,14 +1,12 @@
 package ru.ifmo.se.api.domain.contest
 
+import ru.ifmo.se.api.domain.organization.CompanyId
 import java.time.Duration
-import java.time.Instant
 
 data class Contest(
     val id: ContestId,
+    val companyId: CompanyId,
     val name: String,
-    val scheduledTime: Instant,
     val duration: Duration,
-) {
-    val endTime: Instant
-        get() = scheduledTime.plus(duration)
-}
+    val maxAttempts: Int,
+)

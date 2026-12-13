@@ -9,11 +9,13 @@ import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.common.map
 import ru.ifmo.se.api.domain.contest.CandidateNotParticipantException
 import ru.ifmo.se.api.domain.contest.Contest
+import ru.ifmo.se.api.domain.contest.ContestAttemptId
+import ru.ifmo.se.api.domain.contest.ContestAttemptRepository
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
-import ru.ifmo.se.api.domain.contest.ContestNotRunningException
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.contest.ContestTask
 import ru.ifmo.se.api.domain.contest.ContestTaskRepository
+import ru.ifmo.se.api.domain.contest.NoActiveContestAttemptException
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRepository
 import ru.ifmo.se.api.domain.submission.LanguageNotFoundException
@@ -38,6 +40,7 @@ import java.time.Instant
 class SubmissionService(
     private val submissionRepository: SubmissionRepository,
     private val contestRepository: ContestRepository,
+    private val contestAttemptRepository: ContestAttemptRepository,
     private val contestTaskRepository: ContestTaskRepository,
     private val taskRepository: TaskRepository,
     private val languageRepository: LanguageRepository,
@@ -80,8 +83,8 @@ class SubmissionService(
         id: SubmissionId,
     ): SubmissionDetails {
         val submission = submissionRepository.findById(id) ?: throw SubmissionNotFoundException()
-        val contestCompanyIds = contestRepository.findCompanyIdsByContestId(submission.contestId)
-        submissionPolicy.checkCanView(caller, submission, contestCompanyIds)
+        val contest = contestRepository.findById(submission.contestId) ?: throw ContestNotFoundException()
+        submissionPolicy.checkCanView(caller, submission, contest.companyId)
 
         val sender =
             personRepository.findById(submission.senderId)
@@ -103,8 +106,8 @@ class SubmissionService(
         id: SubmissionId,
     ): String {
         val submission = submissionRepository.findById(id) ?: throw SubmissionNotFoundException()
-        val contestCompanyIds = contestRepository.findCompanyIdsByContestId(submission.contestId)
-        submissionPolicy.checkCanView(caller, submission, contestCompanyIds)
+        val contest = contestRepository.findById(submission.contestId) ?: throw ContestNotFoundException()
+        submissionPolicy.checkCanView(caller, submission, contest.companyId)
 
         val bytes = submissionStorage.loadSnapshot(submission.snapshotS3key)
         return bytes.toString(Charsets.UTF_8)
@@ -139,13 +142,14 @@ class SubmissionService(
 
         val saved =
             transactionTemplate.inTransaction {
-                val (now, attempt) = resolveAttempt(caller, contest, contestTask)
+                val (now, contestAttemptId, attempt) = resolveAttempt(caller, contest, contestTask)
                 val persisted =
                     submissionRepository.save(
                         Submission(
                             id = SubmissionId.generate(),
                             senderId = caller.id,
                             contestId = command.contestId,
+                            contestAttemptId = contestAttemptId,
                             taskId = command.taskId,
                             languageId = command.languageId,
                             snapshotS3key = snapshotKey,
@@ -180,17 +184,17 @@ class SubmissionService(
         caller: Person,
         contest: Contest,
         contestTask: ContestTask,
-    ): Pair<Instant, Int> {
+    ): Triple<Instant, ContestAttemptId, Int> {
         val now = Instant.now()
-        if (now.isBefore(contest.scheduledTime) || now.isAfter(contest.endTime)) {
-            throw ContestNotRunningException()
-        }
+        val activeAttempt =
+            contestAttemptRepository.findActive(contest.id, caller.id, now)
+                ?: throw NoActiveContestAttemptException()
 
-        val attemptsCount = submissionRepository.countAttempts(caller.id, contest.id, contestTask.taskId)
+        val attemptsCount = submissionRepository.countAttemptsByContestAttempt(activeAttempt.id, contestTask.taskId)
         if (attemptsCount >= contestTask.maxAttempts) {
             throw SubmissionAttemptsExhaustedException()
         }
-        return now to attemptsCount + 1
+        return Triple(now, activeAttempt.id, attemptsCount + 1)
     }
 
     private companion object {

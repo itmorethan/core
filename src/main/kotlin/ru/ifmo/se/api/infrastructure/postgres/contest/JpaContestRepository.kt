@@ -10,12 +10,12 @@ import java.util.UUID
 interface JpaContestRepository :
     JpaRepository<ContestEntity, UUID>,
     JpaSpecificationExecutor<ContestEntity> {
-    fun findByParticipantsIdAndTasksId(
+    fun existsByIdAndParticipantsId(
+        contestId: UUID,
         candidateId: UUID,
-        taskId: UUID,
-    ): List<ContestEntity>
+    ): Boolean
 
-    fun findAllByVacanciesIdOrderByScheduledTimeAsc(vacancyId: UUID): List<ContestEntity>
+    fun findAllByVacanciesIdOrderByIdAsc(vacancyId: UUID): List<ContestEntity>
 
     @Modifying
     @Query(
