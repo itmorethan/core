@@ -15,7 +15,6 @@ import ru.ifmo.se.api.domain.task.TaskNotFoundException
 import ru.ifmo.se.api.domain.task.TaskRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
-import java.time.Instant
 
 @Service
 class TaskService(
@@ -45,10 +44,9 @@ class TaskService(
     ): TaskDetails {
         val task = taskRepository.findById(taskId) ?: throw TaskNotFoundException()
         val isParticipant =
-            contestRepository.isCandidateParticipantOfRunningContestWithTask(
+            contestRepository.isCandidateParticipantOfContestWithTask(
                 candidateId = caller.id,
                 taskId = taskId,
-                now = Instant.now(),
             )
         taskPolicy.checkCanView(caller, isParticipant)
 
