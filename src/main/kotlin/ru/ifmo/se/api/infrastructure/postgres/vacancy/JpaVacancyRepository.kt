@@ -62,11 +62,6 @@ interface JpaVacancyRepository :
         @Param("vacancyId") vacancyId: UUID,
     ): Long
 
-    @Query("SELECT DISTINCT v.team.company.id FROM VacancyEntity v JOIN v.contests c WHERE c.id = :contestId")
-    fun findCompanyIdsByContestId(
-        @Param("contestId") contestId: UUID,
-    ): Set<UUID>
-
     fun countByTeamIdAndStatusAndCreatedAtLessThan(
         teamId: UUID,
         status: VacancyStatus,
