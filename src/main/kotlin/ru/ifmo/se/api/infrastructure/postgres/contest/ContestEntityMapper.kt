@@ -10,15 +10,15 @@ class ContestEntityMapper {
         Contest(
             id = ContestId(entity.id),
             name = entity.name,
-            scheduledTime = entity.scheduledTime,
             duration = entity.duration,
+            maxAttempts = entity.maxAttempts.toInt(),
         )
 
     fun toEntity(domain: Contest): ContestEntity =
         ContestEntity(
             id = domain.id.value,
             name = domain.name,
-            scheduledTime = domain.scheduledTime,
             duration = domain.duration,
+            maxAttempts = domain.maxAttempts.toShort(),
         )
 }
