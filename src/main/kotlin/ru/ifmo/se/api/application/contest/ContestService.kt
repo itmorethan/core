@@ -5,17 +5,22 @@ import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.contest.Contest
+import ru.ifmo.se.api.domain.contest.ContestBadRequestException
 import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
 import ru.ifmo.se.api.domain.contest.ContestRepository
+import ru.ifmo.se.api.domain.organization.CompanyNotFoundException
+import ru.ifmo.se.api.domain.organization.CompanyRepository
 import ru.ifmo.se.api.domain.person.Person
+import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
 
 @Service
 class ContestService(
     private val contestRepository: ContestRepository,
+    private val companyRepository: CompanyRepository,
     private val contestPolicy: ContestPolicy,
 ) {
     @ReadOnlyDataAccess
@@ -36,8 +41,7 @@ class ContestService(
     ): Contest {
         val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         val isParticipant = contestRepository.isParticipant(contestId, caller.id)
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestPolicy.checkCanView(caller, isParticipant, companyIds)
+        contestPolicy.checkCanView(caller, contest, isParticipant)
         return contest
     }
 
@@ -47,9 +51,19 @@ class ContestService(
         caller: Person,
         command: CreateContestCommand,
     ): Contest {
+        val companyId =
+            if (caller.role == PersonRole.ADMIN) {
+                command.companyId ?: throw ContestBadRequestException("companyId is required for administrators.")
+            } else {
+                caller.companyId ?: throw ContestBadRequestException("User has no company assigned.")
+            }
+
+        companyRepository.findById(companyId) ?: throw CompanyNotFoundException()
+
         val contest =
             Contest(
                 id = ContestId.generate(),
+                companyId = companyId,
                 name = command.name,
                 duration = command.duration,
                 maxAttempts = command.maxAttempts,
@@ -65,8 +79,7 @@ class ContestService(
         command: UpdateContestCommand,
     ): Contest {
         val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestPolicy.checkCanModify(caller, companyIds)
+        contestPolicy.checkCanModify(caller, contest)
 
         val updated =
             contest.copy(
@@ -83,9 +96,8 @@ class ContestService(
         caller: Person,
         contestId: ContestId,
     ) {
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestPolicy.checkCanModify(caller, companyIds)
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestPolicy.checkCanModify(caller, contest)
 
         contestRepository.delete(contestId)
     }
