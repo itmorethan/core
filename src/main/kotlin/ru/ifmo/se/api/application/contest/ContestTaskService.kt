@@ -29,9 +29,9 @@ class ContestTaskService(
         caller: Person,
         contestId: ContestId,
     ): List<TaskDetails> {
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         val isParticipant = contestRepository.isParticipant(contestId, caller.id)
-        contestTaskPolicy.checkCanView(caller, isParticipant)
+        contestTaskPolicy.checkCanView(caller, contest, isParticipant)
 
         val tasks = contestTaskRepository.findTasksByContestId(contestId)
         return tasks.map { task ->
@@ -48,10 +48,9 @@ class ContestTaskService(
         taskId: TaskId,
         maxAttempts: Int,
     ) {
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         taskRepository.findById(taskId) ?: throw TaskNotFoundException()
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestTaskPolicy.checkCanModify(caller, companyIds)
+        contestTaskPolicy.checkCanModify(caller, contest)
 
         contestTaskRepository.save(
             ContestTask(
@@ -69,10 +68,9 @@ class ContestTaskService(
         contestId: ContestId,
         taskId: TaskId,
     ) {
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         taskRepository.findById(taskId) ?: throw TaskNotFoundException()
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestTaskPolicy.checkCanModify(caller, companyIds)
+        contestTaskPolicy.checkCanModify(caller, contest)
 
         contestTaskRepository.delete(contestId, taskId)
     }
