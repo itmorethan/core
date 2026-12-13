@@ -8,6 +8,7 @@ class ContestResponseMapper {
     fun toResponse(contest: Contest): ContestResponse =
         ContestResponse(
             id = contest.id.value,
+            companyId = contest.companyId.value,
             name = contest.name,
             duration = contest.duration,
             maxAttempts = contest.maxAttempts,

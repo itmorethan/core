@@ -23,6 +23,7 @@ import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
+import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.vacancy.VacancyId
@@ -43,6 +44,7 @@ class ContestController(
         PersonRole.CANDIDATE,
         PersonRole.HR,
         PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun listContests(
@@ -50,6 +52,7 @@ class ContestController(
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
         @RequestParam(required = false) vacancyId: UUID?,
+        @RequestParam(required = false) companyId: UUID?,
     ): ResponseEntity<PageResponse<ContestResponse>> {
         val pageQuery =
             PageQuery(
@@ -62,6 +65,7 @@ class ContestController(
         val filter =
             ContestFilter(
                 vacancyId = vacancyId?.let(::VacancyId),
+                companyId = companyId?.let(::CompanyId),
             )
 
         val pageResult = contestService.getContests(currentPerson, pageQuery, filter)
@@ -79,6 +83,7 @@ class ContestController(
                 name = request.name,
                 duration = request.duration,
                 maxAttempts = request.maxAttempts,
+                companyId = request.companyId?.let(::CompanyId),
             )
         val created = contestService.createContest(currentPerson, command)
         return ResponseEntity.status(HttpStatus.CREATED).body(contestResponseMapper.toResponse(created))
@@ -89,6 +94,7 @@ class ContestController(
         PersonRole.CANDIDATE,
         PersonRole.HR,
         PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun getContest(
