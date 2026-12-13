@@ -16,3 +16,9 @@ properties:
     minimum: 1
     default: 1
     description: Maximum number of participation attempts allowed per candidate.
+  companyId:
+    type: string
+    format: uuid
+    description: |
+      Company to bind the contest to on creation. Required for administrators;
+      ignored for team leads (taken from their own company) and on updates.

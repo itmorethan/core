@@ -23,8 +23,9 @@ scripts:
     if (pm.response.code === 201) {
         const data = pm.response.json();
         pm.environment.set('contestId', data.id);
-        pm.test('Параметр maxAttempts сохранен корректно', function () {
+        pm.test('Параметр maxAttempts и привязка к компании сохранены корректно', function () {
             pm.expect(data.maxAttempts).to.eql(2);
+            pm.expect(data.companyId).to.eql(pm.environment.get('companyId'));
         });
     }
   language: text/javascript

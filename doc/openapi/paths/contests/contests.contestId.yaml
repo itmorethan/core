@@ -10,6 +10,7 @@ get:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ HR ]
     - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ MANAGER ]
     - CookieAuth: [ ADMIN ]
   responses:
     '200':

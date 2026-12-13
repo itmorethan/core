@@ -8,7 +8,8 @@ put:
   description: |
     Candidates applying to the vacancy become participants of the contest.
 
-    Only a team lead of the team of the vacancy may attach contests.
+    Only a team lead of the team of the vacancy (or an administrator) may attach contests,
+    and the contest must belong to the same company as the vacancy.
   security:
     - CookieAuth: [ TEAM_LEAD ]
   responses:
