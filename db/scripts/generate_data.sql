@@ -834,15 +834,17 @@ CREATE TEMP TABLE gen_contest ON COMMIT DROP AS
 SELECT
     nextval('contest_contest_id_seq') AS contest_id,
     v.vacancy_id,
+    t.company_id,
     date_trunc('hour', v.created_at + (COALESCE(v.closed_at, NOW() + INTERVAL '30 days') - v.created_at) * (0.1 + 0.4 * random())) AS base_time,
     make_interval(mins => pg_temp.pick(ARRAY[60, 90, 120, 120, 180, 180, 240, 300])) AS duration,
     pg_temp.pick(ARRAY[1, 1, 2, 3]) AS max_attempts,
     3 + floor(random() * 5)::int AS task_count
 FROM gen_vacancy v
+         JOIN team t ON t.team_id = v.team_id
 WHERE v.final_status <> 'DRAFT' AND random() < 0.6;
 
-INSERT INTO contest (contest_id, name, duration, max_attempts)
-SELECT contest_id, 'Contest #' || contest_id, duration, max_attempts FROM gen_contest;
+INSERT INTO contest (contest_id, company_id, name, duration, max_attempts)
+SELECT contest_id, company_id, 'Contest #' || contest_id, duration, max_attempts FROM gen_contest;
 
 INSERT INTO vacancy_contest (vacancy_id, contest_id)
 SELECT vacancy_id, contest_id FROM gen_contest;

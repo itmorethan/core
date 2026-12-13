@@ -36,7 +36,7 @@ class SubmissionPolicy {
     fun checkCanView(
         caller: Person,
         submission: Submission,
-        contestCompanyIds: Set<CompanyId>,
+        contestCompanyId: CompanyId,
     ) {
         if (caller.role == PersonRole.ADMIN) return
 
@@ -47,11 +47,8 @@ class SubmissionPolicy {
             return
         }
 
-        val companyId = caller.companyId
-        if (contestCompanyIds.isNotEmpty() && companyId != null) {
-            if (companyId !in contestCompanyIds) {
-                throw AccessDeniedException("Access is denied. You can only view submissions of your own company.")
-            }
+        if (caller.companyId != contestCompanyId) {
+            throw AccessDeniedException("Access is denied. You can only view submissions of your own company.")
         }
     }
 

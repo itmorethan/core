@@ -10,32 +10,22 @@ import ru.ifmo.se.api.domain.contest.Contest
 import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestRepository
-import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
-import ru.ifmo.se.api.infrastructure.postgres.organization.TeamEntity
 import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
-import ru.ifmo.se.api.infrastructure.postgres.vacancy.JpaVacancyRepository
 import ru.ifmo.se.api.infrastructure.postgres.vacancy.VacancyEntity
 import java.util.UUID
 
 @Repository
 class ContestRepositoryImpl(
     private val repo: JpaContestRepository,
-    private val vacancyRepo: JpaVacancyRepository,
     private val mapper: ContestEntityMapper,
 ) : ContestRepository {
     override fun findById(id: ContestId): Contest? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
-
-    override fun findCompanyIdsByContestId(contestId: ContestId): Set<CompanyId> =
-        vacancyRepo
-            .findCompanyIdsByContestId(contestId.value)
-            .map(::CompanyId)
-            .toSet()
 
     override fun findAll(
         filter: ContestFilter,
@@ -55,16 +45,7 @@ class ContestRepositoryImpl(
                             add(cb.equal(participants.get<UUID>("id"), partId.value))
                         }
                         filter.companyId?.let { compId ->
-                            val vacancies = root.join<ContestEntity, VacancyEntity>("vacancies", JoinType.INNER)
-                            add(
-                                cb.equal(
-                                    vacancies
-                                        .get<TeamEntity>("team")
-                                        .get<CompanyEntity>("company")
-                                        .get<UUID>("id"),
-                                    compId.value,
-                                ),
-                            )
+                            add(cb.equal(root.get<CompanyEntity>("company").get<UUID>("id"), compId.value))
                         }
                     }
                 cb.and(*predicates.toTypedArray())

@@ -1,6 +1,5 @@
 package ru.ifmo.se.api.infrastructure.postgres.submission
 
-import jakarta.persistence.criteria.JoinType
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Repository
@@ -21,10 +20,8 @@ import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 import ru.ifmo.se.api.infrastructure.postgres.contest.ContestAttemptEntity
 import ru.ifmo.se.api.infrastructure.postgres.contest.ContestEntity
 import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
-import ru.ifmo.se.api.infrastructure.postgres.organization.TeamEntity
 import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
 import ru.ifmo.se.api.infrastructure.postgres.task.TaskEntity
-import ru.ifmo.se.api.infrastructure.postgres.vacancy.VacancyEntity
 import java.time.Instant
 import java.util.UUID
 
@@ -60,12 +57,10 @@ class SubmissionRepositoryImpl(
                             add(cb.equal(root.get<SubmissionStatus>("status"), it))
                         }
                         filter.companyId?.let { compId ->
-                            val contestJoin = root.join<SubmissionEntity, ContestEntity>("contest", JoinType.INNER)
-                            val vacancies = contestJoin.join<ContestEntity, VacancyEntity>("vacancies", JoinType.INNER)
                             add(
                                 cb.equal(
-                                    vacancies
-                                        .get<TeamEntity>("team")
+                                    root
+                                        .get<ContestEntity>("contest")
                                         .get<CompanyEntity>("company")
                                         .get<UUID>("id"),
                                     compId.value,

@@ -83,8 +83,8 @@ class SubmissionService(
         id: SubmissionId,
     ): SubmissionDetails {
         val submission = submissionRepository.findById(id) ?: throw SubmissionNotFoundException()
-        val contestCompanyIds = contestRepository.findCompanyIdsByContestId(submission.contestId)
-        submissionPolicy.checkCanView(caller, submission, contestCompanyIds)
+        val contest = contestRepository.findById(submission.contestId) ?: throw ContestNotFoundException()
+        submissionPolicy.checkCanView(caller, submission, contest.companyId)
 
         val sender =
             personRepository.findById(submission.senderId)
@@ -106,8 +106,8 @@ class SubmissionService(
         id: SubmissionId,
     ): String {
         val submission = submissionRepository.findById(id) ?: throw SubmissionNotFoundException()
-        val contestCompanyIds = contestRepository.findCompanyIdsByContestId(submission.contestId)
-        submissionPolicy.checkCanView(caller, submission, contestCompanyIds)
+        val contest = contestRepository.findById(submission.contestId) ?: throw ContestNotFoundException()
+        submissionPolicy.checkCanView(caller, submission, contest.companyId)
 
         val bytes = submissionStorage.loadSnapshot(submission.snapshotS3key)
         return bytes.toString(Charsets.UTF_8)

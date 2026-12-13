@@ -2,7 +2,6 @@ package ru.ifmo.se.api.domain.contest
 
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
-import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
@@ -28,8 +27,6 @@ interface ContestRepository {
         contestId: ContestId,
         candidateId: PersonId,
     ): Boolean
-
-    fun findCompanyIdsByContestId(contestId: ContestId): Set<CompanyId>
 
     fun findByVacancyId(vacancyId: VacancyId): List<Contest>
 

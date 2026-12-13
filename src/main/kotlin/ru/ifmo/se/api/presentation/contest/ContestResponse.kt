@@ -5,6 +5,7 @@ import java.util.UUID
 
 data class ContestResponse(
     val id: UUID,
+    val companyId: UUID,
     val name: String,
     val duration: Duration,
     val maxAttempts: Int,

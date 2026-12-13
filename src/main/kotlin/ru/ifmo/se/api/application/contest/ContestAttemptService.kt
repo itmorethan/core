@@ -32,10 +32,9 @@ class ContestAttemptService(
         contestId: ContestId,
         personId: PersonId?,
     ): List<ContestAttempt> {
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         val isParticipant = contestRepository.isParticipant(contestId, caller.id)
-        val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
-        contestAttemptPolicy.checkCanView(caller, isParticipant, companyIds)
+        contestAttemptPolicy.checkCanView(caller, contest, isParticipant)
 
         return when {
             caller.role == PersonRole.CANDIDATE -> {

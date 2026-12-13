@@ -48,9 +48,9 @@ class VacancyContestService(
     ) {
         val vacancy = vacancyRepository.findById(vacancyId) ?: throw VacancyNotFoundException()
         val team = teamRepository.findById(vacancy.teamId) ?: throw TeamNotFoundException()
-        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
 
-        vacancyContestPolicy.checkCanAttachContest(caller, vacancy, team)
+        vacancyContestPolicy.checkCanAttachContest(caller, vacancy, team, contest)
 
         vacancyRepository.attachContest(vacancyId, contestId)
 
