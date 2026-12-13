@@ -9,8 +9,7 @@ class ContestResponseMapper {
         ContestResponse(
             id = contest.id.value,
             name = contest.name,
-            scheduledTime = contest.scheduledTime,
             duration = contest.duration,
-            endTime = contest.endTime,
+            maxAttempts = contest.maxAttempts,
         )
 }

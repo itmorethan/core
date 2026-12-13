@@ -1,14 +1,15 @@
 package ru.ifmo.se.api.presentation.contest
 
+import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import java.time.Duration
-import java.time.Instant
 
 data class ContestRequest(
     @field:NotBlank
     @field:Size(min = 1, max = 255)
     val name: String,
-    val scheduledTime: Instant,
     val duration: Duration,
+    @field:Min(1)
+    val maxAttempts: Int = 1,
 )

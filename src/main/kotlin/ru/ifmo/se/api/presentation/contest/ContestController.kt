@@ -29,7 +29,6 @@ import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.presentation.common.PageResponse
 import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.common.security.RequiresRole
-import java.time.Instant
 import java.util.UUID
 
 @Validated
@@ -50,23 +49,19 @@ class ContestController(
         @AuthenticationPrincipal currentPerson: Person,
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
-        @RequestParam(name = "from", required = false) from: Instant?,
-        @RequestParam(name = "to", required = false) to: Instant?,
         @RequestParam(required = false) vacancyId: UUID?,
     ): ResponseEntity<PageResponse<ContestResponse>> {
         val pageQuery =
             PageQuery(
                 pageNumber = page,
                 pageSize = size,
-                sortBy = "scheduledTime",
+                sortBy = "id",
                 sortOrder = SortDirection.ASC,
             )
 
         val filter =
             ContestFilter(
-                dateFrom = from,
-                dateTo = to,
-                vacancyId = vacancyId?.let { VacancyId(it) },
+                vacancyId = vacancyId?.let(::VacancyId),
             )
 
         val pageResult = contestService.getContests(currentPerson, pageQuery, filter)
@@ -82,8 +77,8 @@ class ContestController(
         val command =
             CreateContestCommand(
                 name = request.name,
-                scheduledTime = request.scheduledTime,
                 duration = request.duration,
+                maxAttempts = request.maxAttempts,
             )
         val created = contestService.createContest(currentPerson, command)
         return ResponseEntity.status(HttpStatus.CREATED).body(contestResponseMapper.toResponse(created))
@@ -114,8 +109,8 @@ class ContestController(
         val command =
             UpdateContestCommand(
                 name = request.name,
-                scheduledTime = request.scheduledTime,
                 duration = request.duration,
+                maxAttempts = request.maxAttempts,
             )
         val updated = contestService.updateContest(currentPerson, ContestId(contestId), command)
         return ResponseEntity.ok(contestResponseMapper.toResponse(updated))
