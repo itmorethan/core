@@ -55,7 +55,10 @@ get:
         minimum: 0
     - name: status
       in: query
-      description: Defaults to `OPEN`. Other values are allowed only for HR, team leads, managers (own company), and administrators.
+      description: |
+        Optional status filter. For anonymous users, candidates, and developers defaults to `OPEN`.
+        When omitted for HR, team leads, managers, and administrators, returns vacancies of all statuses
+        (scoped to the caller's company for non-administrators).
       schema:
         $ref: "../../openapi.yaml#/components/schemas/VacancyStatus"
     - name: companyId
