@@ -7,10 +7,12 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.JoinTable
 import jakarta.persistence.ManyToMany
+import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
 import org.hibernate.type.SqlTypes
 import ru.ifmo.se.api.infrastructure.postgres.common.BasicEntity
+import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
 import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
 import ru.ifmo.se.api.infrastructure.postgres.task.TaskEntity
 import ru.ifmo.se.api.infrastructure.postgres.vacancy.VacancyEntity
@@ -23,6 +25,9 @@ class ContestEntity(
     @Id
     @Column(name = "contest_id")
     override var id: UUID,
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "company_id")
+    var company: CompanyEntity,
     var name: String,
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     var duration: Duration,
