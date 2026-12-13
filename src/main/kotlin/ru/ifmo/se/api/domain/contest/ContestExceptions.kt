@@ -13,14 +13,26 @@ class ContestBadRequestException(
     message: String = "Bad request.",
 ) : DomainBadRequestException(message)
 
-class ContestAlreadyStartedException(
-    message: String = "The contest has already started.",
-) : DomainConflictException(message)
-
 class CandidateNotParticipantException(
     message: String = "The candidate does not participate in this contest.",
 ) : DomainForbiddenException(message)
 
-class ContestNotRunningException(
-    message: String = "The contest is not running.",
+class ContestAttemptNotFoundException(
+    message: String = "Contest attempt not found.",
+) : DomainNotFoundException(message)
+
+class ContestActiveAttemptAlreadyExistsException(
+    message: String = "An active attempt for this contest already exists.",
+) : DomainConflictException(message)
+
+class ContestAttemptsExhaustedException(
+    message: String = "Maximum number of participation attempts for this contest has been reached.",
+) : DomainConflictException(message)
+
+class NoActiveContestAttemptException(
+    message: String = "No active participation attempt for this contest.",
+) : DomainConflictException(message)
+
+class ContestAttemptAlreadyFinishedException(
+    message: String = "The contest attempt has already finished or expired.",
 ) : DomainConflictException(message)

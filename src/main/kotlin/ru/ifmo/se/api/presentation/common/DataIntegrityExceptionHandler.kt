@@ -154,6 +154,22 @@ class DataIntegrityExceptionHandler {
                     detail = "The candidate is already a participant of this contest.",
                 ),
                 ConflictRule(
+                    keywords = listOf("chk_contest_max_attempts", "contest_max_attempts_check"),
+                    detail = "Contest max attempts must be at least 1.",
+                ),
+                ConflictRule(
+                    keywords = listOf("uq_contest_attempt_number", "contest_attempt_number"),
+                    detail = "The contest attempt number already exists.",
+                ),
+                ConflictRule(
+                    keywords = listOf("chk_contest_attempt_expires", "contest_attempt_expires_check"),
+                    detail = "Contest attempt expiration time must be after start time.",
+                ),
+                ConflictRule(
+                    keywords = listOf("chk_contest_attempt_finished", "contest_attempt_finished_check"),
+                    detail = "Contest attempt finish time must not be before start time.",
+                ),
+                ConflictRule(
                     keywords = listOf("chk_contest_task_max_attempts", "contest_task_max_attempts_check"),
                     detail = "Max attempts must be at least 1.",
                 ),
