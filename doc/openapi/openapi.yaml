@@ -285,6 +285,12 @@ paths:
   /api/contests/{contestId}/tasks/{taskId}:
     $ref: "./paths/contests/contests.contestId.tasks.taskId.yaml"
 
+  /api/contests/{contestId}/attempts:
+    $ref: "./paths/contests/contests.contestId.attempts.yaml"
+
+  /api/contests/{contestId}/attempts/{attemptId}/finish:
+    $ref: "./paths/contests/contests.contestId.attempts.attemptId.finish.yaml"
+
   /api/tasks:
     $ref: "./paths/tasks/tasks.yaml"
 
@@ -377,6 +383,9 @@ components:
 
     ContestId:
       $ref: "./parameters/ContestId.yaml"
+
+    AttemptId:
+      $ref: "./parameters/AttemptId.yaml"
 
     TaskId:
       $ref: "./parameters/TaskId.yaml"
@@ -500,6 +509,9 @@ components:
 
     Contest:
       $ref: "./schemas/domain/Contest.yaml"
+
+    ContestAttempt:
+      $ref: "./schemas/domain/ContestAttempt.yaml"
 
     Task:
       $ref: "./schemas/domain/Task.yaml"

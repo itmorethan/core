@@ -43,9 +43,3 @@ delete:
       $ref: "../../openapi.yaml#/components/responses/Forbidden"
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
-    '409':
-      description: The contest has already started.
-      content:
-        application/problem+json:
-          schema:
-            $ref: "../../openapi.yaml#/components/schemas/Problem"

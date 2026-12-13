@@ -1,6 +1,6 @@
 type: object
-description: Set of tasks a candidate has to solve within a fixed time window.
-required: [ id, name, scheduledTime, duration, endTime ]
+description: Set of tasks a candidate has to solve within a fixed duration per participation attempt.
+required: [ id, name, duration, maxAttempts ]
 properties:
   id:
     type: string
@@ -10,16 +10,13 @@ properties:
     type: string
     minLength: 1
     maxLength: 255
-  scheduledTime:
-    type: string
-    format: date-time
-    description: Start of the contest.
   duration:
     type: string
     format: duration
+    description: Duration of each participation attempt.
     examples: [ PT3H ]
-  endTime:
-    type: string
-    format: date-time
-    readOnly: true
-    description: Computed as `scheduledTime + duration`. Submissions are not accepted afterwards.
+  maxAttempts:
+    type: integer
+    format: int32
+    minimum: 1
+    description: Maximum number of participation attempts allowed per candidate.
