@@ -5,7 +5,6 @@ import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.contest.Contest
-import ru.ifmo.se.api.domain.contest.ContestAlreadyStartedException
 import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
@@ -13,7 +12,6 @@ import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
-import java.time.Instant
 
 @Service
 class ContestService(
@@ -53,8 +51,8 @@ class ContestService(
             Contest(
                 id = ContestId.generate(),
                 name = command.name,
-                scheduledTime = command.scheduledTime,
                 duration = command.duration,
+                maxAttempts = command.maxAttempts,
             )
         return contestRepository.save(contest)
     }
@@ -70,16 +68,11 @@ class ContestService(
         val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
         contestPolicy.checkCanModify(caller, companyIds)
 
-        val now = Instant.now()
-        if (!now.isBefore(contest.scheduledTime)) {
-            throw ContestAlreadyStartedException()
-        }
-
         val updated =
             contest.copy(
                 name = command.name,
-                scheduledTime = command.scheduledTime,
                 duration = command.duration,
+                maxAttempts = command.maxAttempts,
             )
         return contestRepository.save(updated)
     }
@@ -90,7 +83,7 @@ class ContestService(
         caller: Person,
         contestId: ContestId,
     ) {
-        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
         contestPolicy.checkCanModify(caller, companyIds)
 

@@ -1,0 +1,23 @@
+$kind: http-request
+name: 32.2. Список попыток участия в контесте (GET /api/contests/:id/attempts)
+description: Получение списка попыток участия кандидата в контесте.
+url: '{{baseUrl}}/api/contests/{{contestId}}/attempts'
+method: GET
+headers:
+  Cookie: accessToken={{candidateAccessToken}}
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Статус ответа 200 OK', function () {
+        pm.expect(pm.response.code).to.eql(200);
+    });
+    pm.test('В списке присутствует активная попытка', function () {
+        const list = pm.response.json();
+        pm.expect(list).to.be.an('array').that.is.not.empty;
+        const attemptId = pm.environment.get('contestAttemptId');
+        const found = list.find(a => a.id === attemptId);
+        pm.expect(found).to.not.be.undefined;
+        pm.expect(found.active).to.eql(true);
+    });
+  language: text/javascript
+order: 32700

@@ -5,7 +5,7 @@ get:
   operationId: listContestTasks
   summary: List tasks of a contest
   description: |
-    Statements of the tasks. Candidates see them only while the contest runs.
+    Statements of the tasks. Always open for reading to contest participants and authorized internal users.
     Examples are available at `/api/tasks/{taskId}/tests`.
 
     A candidate must be a participant of the contest.

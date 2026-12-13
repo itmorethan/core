@@ -10,14 +10,12 @@ import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
-import ru.ifmo.se.api.domain.vacancy.VacancyContestAlreadyStartedException
 import ru.ifmo.se.api.domain.vacancy.VacancyContestNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
-import java.time.Instant
 
 @Service
 class VacancyContestService(
@@ -71,14 +69,10 @@ class VacancyContestService(
     ) {
         val vacancy = vacancyRepository.findById(vacancyId) ?: throw VacancyNotFoundException()
         val team = teamRepository.findById(vacancy.teamId) ?: throw TeamNotFoundException()
-        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
 
         if (!vacancyRepository.isContestAttached(vacancyId, contestId)) {
             throw VacancyContestNotFoundException()
-        }
-
-        if (contest.scheduledTime <= Instant.now()) {
-            throw VacancyContestAlreadyStartedException()
         }
 
         vacancyContestPolicy.checkCanDetachContest(caller, team)

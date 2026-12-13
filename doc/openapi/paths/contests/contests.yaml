@@ -13,8 +13,6 @@ get:
   parameters:
     - $ref: "../../openapi.yaml#/components/parameters/PageNumber"
     - $ref: "../../openapi.yaml#/components/parameters/PageSize"
-    - $ref: "../../openapi.yaml#/components/parameters/DateFrom"
-    - $ref: "../../openapi.yaml#/components/parameters/DateTo"
     - name: vacancyId
       in: query
       schema:
@@ -22,7 +20,7 @@ get:
         format: uuid
   responses:
     '200':
-      description: A page of contests sorted by the start time.
+      description: A page of contests.
       content:
         application/json:
           schema:

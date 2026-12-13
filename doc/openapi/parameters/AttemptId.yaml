@@ -1,0 +1,7 @@
+name: attemptId
+in: path
+required: true
+description: Identifier of a contest participation attempt.
+schema:
+  type: string
+  format: uuid

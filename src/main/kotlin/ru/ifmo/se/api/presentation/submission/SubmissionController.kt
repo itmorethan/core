@@ -19,6 +19,7 @@ import ru.ifmo.se.api.application.submission.CreateSubmissionCommand
 import ru.ifmo.se.api.application.submission.SubmissionService
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.SortDirection
+import ru.ifmo.se.api.domain.contest.ContestAttemptId
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonId
@@ -52,6 +53,7 @@ class SubmissionController(
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
         @RequestParam(required = false) contestId: UUID?,
+        @RequestParam(required = false) contestAttemptId: UUID?,
         @RequestParam(required = false) taskId: UUID?,
         @RequestParam(required = false) senderId: UUID?,
         @RequestParam(required = false) status: SubmissionStatus?,
@@ -67,6 +69,7 @@ class SubmissionController(
         val filter =
             SubmissionFilter(
                 contestId = contestId?.let(::ContestId),
+                contestAttemptId = contestAttemptId?.let(::ContestAttemptId),
                 taskId = taskId?.let(::TaskId),
                 senderId = senderId?.let(::PersonId),
                 status = status,

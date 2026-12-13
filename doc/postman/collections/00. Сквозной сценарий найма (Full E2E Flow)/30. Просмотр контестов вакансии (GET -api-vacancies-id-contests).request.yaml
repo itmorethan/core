@@ -14,9 +14,10 @@ scripts:
     const list = pm.response.json();
     if (list && list.length > 0) {
         pm.environment.set('contestId', list[0].id);
-        if (list[0].scheduledTime) {
-            pm.environment.set('contestStartTime', list[0].scheduledTime);
-        }
+        pm.test('У контеста указаны duration и maxAttempts', function () {
+            pm.expect(list[0].duration).to.be.a('string').and.not.empty;
+            pm.expect(list[0].maxAttempts).to.be.a('number').and.at.least(1);
+        });
     }
   language: text/javascript
 order: 30000

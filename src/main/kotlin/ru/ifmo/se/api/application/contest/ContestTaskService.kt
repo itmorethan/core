@@ -3,7 +3,6 @@ package ru.ifmo.se.api.application.contest
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.application.task.TaskDetails
-import ru.ifmo.se.api.domain.contest.ContestAlreadyStartedException
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
 import ru.ifmo.se.api.domain.contest.ContestRepository
@@ -16,7 +15,6 @@ import ru.ifmo.se.api.domain.task.TaskNotFoundException
 import ru.ifmo.se.api.domain.task.TaskRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
-import java.time.Instant
 
 @Service
 class ContestTaskService(
@@ -31,9 +29,9 @@ class ContestTaskService(
         caller: Person,
         contestId: ContestId,
     ): List<TaskDetails> {
-        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         val isParticipant = contestRepository.isParticipant(contestId, caller.id)
-        contestTaskPolicy.checkCanView(caller, contest, isParticipant)
+        contestTaskPolicy.checkCanView(caller, isParticipant)
 
         val tasks = contestTaskRepository.findTasksByContestId(contestId)
         return tasks.map { task ->
@@ -50,15 +48,10 @@ class ContestTaskService(
         taskId: TaskId,
         maxAttempts: Int,
     ) {
-        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         taskRepository.findById(taskId) ?: throw TaskNotFoundException()
         val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
         contestTaskPolicy.checkCanModify(caller, companyIds)
-
-        val now = Instant.now()
-        if (!now.isBefore(contest.scheduledTime)) {
-            throw ContestAlreadyStartedException()
-        }
 
         contestTaskRepository.save(
             ContestTask(
@@ -76,15 +69,10 @@ class ContestTaskService(
         contestId: ContestId,
         taskId: TaskId,
     ) {
-        val contest = contestRepository.findById(contestId) ?: throw ContestNotFoundException()
+        contestRepository.findById(contestId) ?: throw ContestNotFoundException()
         taskRepository.findById(taskId) ?: throw TaskNotFoundException()
         val companyIds = contestRepository.findCompanyIdsByContestId(contestId)
         contestTaskPolicy.checkCanModify(caller, companyIds)
-
-        val now = Instant.now()
-        if (!now.isBefore(contest.scheduledTime)) {
-            throw ContestAlreadyStartedException()
-        }
 
         contestTaskRepository.delete(contestId, taskId)
     }

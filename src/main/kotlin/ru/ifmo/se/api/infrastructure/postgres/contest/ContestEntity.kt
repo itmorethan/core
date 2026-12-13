@@ -15,7 +15,6 @@ import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
 import ru.ifmo.se.api.infrastructure.postgres.task.TaskEntity
 import ru.ifmo.se.api.infrastructure.postgres.vacancy.VacancyEntity
 import java.time.Duration
-import java.time.Instant
 import java.util.UUID
 
 @Entity
@@ -25,9 +24,10 @@ class ContestEntity(
     @Column(name = "contest_id")
     override var id: UUID,
     var name: String,
-    var scheduledTime: Instant,
     @JdbcTypeCode(SqlTypes.INTERVAL_SECOND)
     var duration: Duration,
+    @Column(name = "max_attempts")
+    var maxAttempts: Short,
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "contest_task",

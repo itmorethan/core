@@ -2,6 +2,7 @@ package ru.ifmo.se.api.domain.submission
 
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
+import ru.ifmo.se.api.domain.contest.ContestAttemptId
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.task.TaskId
@@ -24,6 +25,11 @@ interface SubmissionRepository {
     fun countAttempts(
         senderId: PersonId,
         contestId: ContestId,
+        taskId: TaskId,
+    ): Int
+
+    fun countAttemptsByContestAttempt(
+        contestAttemptId: ContestAttemptId,
         taskId: TaskId,
     ): Int
 

@@ -1,6 +1,6 @@
 $kind: http-request
 name: 31.1. Просмотр открытых тестов задачи кандидатом (GET /api/tasks/:taskId/tests)
-description: Кандидат во время активного контеста получает только открытые (видимые)
+description: Кандидат-участник контеста получает только открытые (видимые)
   тесты задачи без скрытых кейсов.
 url: '{{baseUrl}}/api/tasks/{{taskId}}/tests'
 method: GET

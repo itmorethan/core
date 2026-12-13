@@ -6,7 +6,6 @@ import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
-import java.time.Instant
 
 interface ContestRepository {
     fun findById(id: ContestId): Contest?
@@ -20,10 +19,9 @@ interface ContestRepository {
 
     fun delete(id: ContestId)
 
-    fun isCandidateParticipantOfRunningContestWithTask(
+    fun isCandidateParticipantOfContestWithTask(
         candidateId: PersonId,
         taskId: TaskId,
-        now: Instant,
     ): Boolean
 
     fun isParticipant(

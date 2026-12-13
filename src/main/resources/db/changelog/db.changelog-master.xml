@@ -28,5 +28,6 @@
     <include file="db/changelog/changesets/21-seed-default-languages.sql"/>
     <include file="db/changelog/changesets/22-live-coding.sql"/>
     <include file="db/changelog/changesets/23-update-default-languages.sql"/>
+    <include file="db/changelog/changesets/24-contest-attempts.sql"/>
 
 </databaseChangeLog>

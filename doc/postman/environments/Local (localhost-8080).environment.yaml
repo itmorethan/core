@@ -78,7 +78,7 @@ values:
     value: ''
   - key: createdHrId
     value: ''
-  - key: contestStartTime
+  - key: contestAttemptId
     value: ''
   - key: interviewStart
     value: ''

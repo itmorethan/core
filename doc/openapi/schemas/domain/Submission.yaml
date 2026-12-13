@@ -1,6 +1,6 @@
 type: object
 description: Solution of a contest task. The source code is available at `/api/submissions/{submissionId}/source`.
-required: [ id, sender, contestId, taskId, language, status, attempt, aiScore, submittedAt, result ]
+required: [ id, sender, contestId, contestAttemptId, taskId, language, status, attempt, aiScore, submittedAt, result ]
 properties:
   id:
     type: string
@@ -11,6 +11,10 @@ properties:
   contestId:
     type: string
     format: uuid
+  contestAttemptId:
+    type: string
+    format: uuid
+    description: Participation attempt during which this submission was created.
   taskId:
     type: string
     format: uuid
