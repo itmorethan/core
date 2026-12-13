@@ -31,6 +31,11 @@ interface JpaSubmissionRepository :
         taskId: UUID,
     ): Long
 
+    fun countByContestAttemptIdAndTaskId(
+        contestAttemptId: UUID,
+        taskId: UUID,
+    ): Long
+
     @Modifying
     @Query("UPDATE SubmissionEntity s SET s.aiScore = :aiScore WHERE s.id = :id")
     fun updateAiScore(

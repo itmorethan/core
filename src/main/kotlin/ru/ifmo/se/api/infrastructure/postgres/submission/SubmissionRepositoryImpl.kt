@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
+import ru.ifmo.se.api.domain.contest.ContestAttemptId
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.submission.Submission
@@ -17,6 +18,7 @@ import ru.ifmo.se.api.domain.submission.SubmissionStatus
 import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
+import ru.ifmo.se.api.infrastructure.postgres.contest.ContestAttemptEntity
 import ru.ifmo.se.api.infrastructure.postgres.contest.ContestEntity
 import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
 import ru.ifmo.se.api.infrastructure.postgres.organization.TeamEntity
@@ -44,6 +46,9 @@ class SubmissionRepositoryImpl(
                     buildList {
                         filter.contestId?.let {
                             add(cb.equal(root.get<ContestEntity>("contest").get<UUID>("id"), it.value))
+                        }
+                        filter.contestAttemptId?.let {
+                            add(cb.equal(root.get<ContestAttemptEntity>("contestAttempt").get<UUID>("id"), it.value))
                         }
                         filter.taskId?.let {
                             add(cb.equal(root.get<TaskEntity>("task").get<UUID>("id"), it.value))
@@ -88,6 +93,11 @@ class SubmissionRepositoryImpl(
         contestId: ContestId,
         taskId: TaskId,
     ): Int = repo.countBySenderIdAndContestIdAndTaskId(senderId.value, contestId.value, taskId.value).toInt()
+
+    override fun countAttemptsByContestAttempt(
+        contestAttemptId: ContestAttemptId,
+        taskId: TaskId,
+    ): Int = repo.countByContestAttemptIdAndTaskId(contestAttemptId.value, taskId.value).toInt()
 
     override fun findQueued(limit: Int): List<SubmissionId> =
         repo

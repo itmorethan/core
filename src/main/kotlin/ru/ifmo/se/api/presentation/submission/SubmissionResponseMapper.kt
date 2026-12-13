@@ -19,6 +19,7 @@ class SubmissionResponseMapper(
             id = details.submission.id.value,
             sender = personResponseMapper.toSummaryResponse(details.sender),
             contestId = details.submission.contestId.value,
+            contestAttemptId = details.submission.contestAttemptId.value,
             taskId = details.submission.taskId.value,
             language = languageResponseMapper.toResponse(details.language),
             status = details.submission.status,

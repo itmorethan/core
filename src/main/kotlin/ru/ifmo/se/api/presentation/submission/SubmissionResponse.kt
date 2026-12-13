@@ -9,6 +9,7 @@ data class SubmissionResponse(
     val id: UUID,
     val sender: PersonSummaryResponse,
     val contestId: UUID,
+    val contestAttemptId: UUID,
     val taskId: UUID,
     val language: LanguageResponse,
     val status: SubmissionStatus,
