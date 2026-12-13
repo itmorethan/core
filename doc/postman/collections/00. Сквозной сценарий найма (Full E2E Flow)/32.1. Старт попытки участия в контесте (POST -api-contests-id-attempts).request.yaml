@@ -1,0 +1,26 @@
+$kind: http-request
+name: 32.1. Старт попытки участия в контесте (POST /api/contests/:id/attempts)
+description: Запуск индивидуального таймера попытки участия кандидата в контесте.
+url: '{{baseUrl}}/api/contests/{{contestId}}/attempts'
+method: POST
+headers:
+  Cookie: accessToken={{candidateAccessToken}}
+scripts:
+- type: afterResponse
+  code: |-
+    pm.test('Статус ответа 201 Created', function () {
+        pm.expect(pm.response.code).to.eql(201);
+    });
+    if (pm.response.code === 201) {
+        const data = pm.response.json();
+        pm.environment.set('contestAttemptId', data.id);
+        pm.test('Попытка активна и имеет номер 1', function () {
+            pm.expect(data.attemptNumber).to.eql(1);
+            pm.expect(data.active).to.eql(true);
+            pm.expect(data.startedAt).to.be.a('string');
+            pm.expect(data.expiresAt).to.be.a('string');
+            pm.expect(data.finishedAt).to.eql(null);
+        });
+    }
+  language: text/javascript
+order: 32500
