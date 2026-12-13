@@ -5,9 +5,10 @@ import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.common.map
-import ru.ifmo.se.api.domain.contest.ContestRepository
+import ru.ifmo.se.api.domain.contest.ContestAttemptRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRepository
+import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.task.Task
 import ru.ifmo.se.api.domain.task.TaskFilter
 import ru.ifmo.se.api.domain.task.TaskId
@@ -15,11 +16,12 @@ import ru.ifmo.se.api.domain.task.TaskNotFoundException
 import ru.ifmo.se.api.domain.task.TaskRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
+import java.time.Instant
 
 @Service
 class TaskService(
     private val taskRepository: TaskRepository,
-    private val contestRepository: ContestRepository,
+    private val contestAttemptRepository: ContestAttemptRepository,
     private val personRepository: PersonRepository,
     private val taskPolicy: TaskPolicy,
 ) {
@@ -43,12 +45,14 @@ class TaskService(
         taskId: TaskId,
     ): TaskDetails {
         val task = taskRepository.findById(taskId) ?: throw TaskNotFoundException()
-        val isParticipant =
-            contestRepository.isCandidateParticipantOfContestWithTask(
-                candidateId = caller.id,
-                taskId = taskId,
-            )
-        taskPolicy.checkCanView(caller, isParticipant)
+        val hasActiveAttempt =
+            caller.role == PersonRole.CANDIDATE &&
+                contestAttemptRepository.hasActiveAttemptForTask(
+                    personId = caller.id,
+                    taskId = taskId,
+                    now = Instant.now(),
+                )
+        taskPolicy.checkCanView(caller, hasActiveAttempt)
 
         val author = personRepository.findById(task.authorId) ?: caller
         return TaskDetails(task = task, author = author)

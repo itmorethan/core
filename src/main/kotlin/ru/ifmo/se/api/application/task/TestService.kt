@@ -4,7 +4,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.transaction.support.TransactionTemplate
 import ru.ifmo.se.api.application.common.inTransaction
-import ru.ifmo.se.api.domain.contest.ContestRepository
+import ru.ifmo.se.api.domain.contest.ContestAttemptRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.task.TaskId
@@ -16,12 +16,13 @@ import ru.ifmo.se.api.domain.task.TestNotFoundException
 import ru.ifmo.se.api.domain.task.TestRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
+import java.time.Instant
 
 @Service
 class TestService(
     private val testRepository: TestRepository,
     private val taskRepository: TaskRepository,
-    private val contestRepository: ContestRepository,
+    private val contestAttemptRepository: ContestAttemptRepository,
     private val testPolicy: TestPolicy,
     private val testStorage: TestStorage,
     private val testArchiveExtractor: TestArchiveExtractor,
@@ -33,12 +34,14 @@ class TestService(
         taskId: TaskId,
     ): List<TestDetails> {
         taskRepository.findById(taskId) ?: throw TaskNotFoundException()
-        val isParticipant =
-            contestRepository.isCandidateParticipantOfContestWithTask(
-                candidateId = caller.id,
-                taskId = taskId,
-            )
-        testPolicy.checkCanView(caller, isParticipant)
+        val hasActiveAttempt =
+            caller.role == PersonRole.CANDIDATE &&
+                contestAttemptRepository.hasActiveAttemptForTask(
+                    personId = caller.id,
+                    taskId = taskId,
+                    now = Instant.now(),
+                )
+        testPolicy.checkCanView(caller, hasActiveAttempt)
 
         val tests =
             if (caller.role == PersonRole.CANDIDATE) {

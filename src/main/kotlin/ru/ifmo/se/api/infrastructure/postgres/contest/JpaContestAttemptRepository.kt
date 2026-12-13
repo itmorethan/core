@@ -18,6 +18,12 @@ interface JpaContestAttemptRepository : JpaRepository<ContestAttemptEntity, UUID
         now: Instant,
     ): ContestAttemptEntity?
 
+    fun existsByPersonIdAndContestTasksIdAndFinishedAtIsNullAndExpiresAtAfter(
+        personId: UUID,
+        taskId: UUID,
+        now: Instant,
+    ): Boolean
+
     fun countByContestIdAndPersonId(
         contestId: UUID,
         personId: UUID,

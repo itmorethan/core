@@ -3,7 +3,6 @@ package ru.ifmo.se.api.domain.contest
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.person.PersonId
-import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 
 interface ContestRepository {
@@ -17,11 +16,6 @@ interface ContestRepository {
     fun save(contest: Contest): Contest
 
     fun delete(id: ContestId)
-
-    fun isCandidateParticipantOfContestWithTask(
-        candidateId: PersonId,
-        taskId: TaskId,
-    ): Boolean
 
     fun isParticipant(
         contestId: ContestId,

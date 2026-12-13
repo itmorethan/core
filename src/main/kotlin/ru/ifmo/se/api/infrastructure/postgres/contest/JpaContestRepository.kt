@@ -10,11 +10,6 @@ import java.util.UUID
 interface JpaContestRepository :
     JpaRepository<ContestEntity, UUID>,
     JpaSpecificationExecutor<ContestEntity> {
-    fun existsByParticipantsIdAndTasksId(
-        candidateId: UUID,
-        taskId: UUID,
-    ): Boolean
-
     fun existsByIdAndParticipantsId(
         contestId: UUID,
         candidateId: UUID,

@@ -6,6 +6,7 @@ import ru.ifmo.se.api.domain.contest.ContestAttemptId
 import ru.ifmo.se.api.domain.contest.ContestAttemptRepository
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.person.PersonId
+import ru.ifmo.se.api.domain.task.TaskId
 import java.time.Instant
 
 @Repository
@@ -39,6 +40,17 @@ class ContestAttemptRepositoryImpl(
                 personId = personId.value,
                 now = now,
             )?.let(mapper::toDomain)
+
+    override fun hasActiveAttemptForTask(
+        personId: PersonId,
+        taskId: TaskId,
+        now: Instant,
+    ): Boolean =
+        repo.existsByPersonIdAndContestTasksIdAndFinishedAtIsNullAndExpiresAtAfter(
+            personId = personId.value,
+            taskId = taskId.value,
+            now = now,
+        )
 
     override fun countByContestIdAndPersonId(
         contestId: ContestId,

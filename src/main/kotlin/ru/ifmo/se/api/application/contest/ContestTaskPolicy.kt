@@ -12,12 +12,16 @@ class ContestTaskPolicy {
         caller: Person,
         contest: Contest,
         isParticipant: Boolean,
+        hasActiveAttempt: Boolean,
     ) {
         if (caller.role == PersonRole.ADMIN) return
 
         if (caller.role == PersonRole.CANDIDATE) {
             if (!isParticipant) {
                 throw AccessDeniedException("Access is denied. You are not a participant of this contest.")
+            }
+            if (!hasActiveAttempt) {
+                throw AccessDeniedException("Access is denied. Tasks can be viewed only while you have an active contest attempt.")
             }
             return
         }

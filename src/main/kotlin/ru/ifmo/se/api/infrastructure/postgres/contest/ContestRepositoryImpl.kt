@@ -11,7 +11,6 @@ import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.person.PersonId
-import ru.ifmo.se.api.domain.task.TaskId
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
@@ -67,11 +66,6 @@ class ContestRepositoryImpl(
     }
 
     override fun delete(id: ContestId) = repo.deleteById(id.value)
-
-    override fun isCandidateParticipantOfContestWithTask(
-        candidateId: PersonId,
-        taskId: TaskId,
-    ): Boolean = repo.existsByParticipantsIdAndTasksId(candidateId.value, taskId.value)
 
     override fun isParticipant(
         contestId: ContestId,
