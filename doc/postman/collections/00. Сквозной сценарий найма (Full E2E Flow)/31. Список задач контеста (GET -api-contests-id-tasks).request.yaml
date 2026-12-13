@@ -1,6 +1,6 @@
 $kind: http-request
 name: 31. Список задач контеста (GET /api/contests/:id/tasks)
-description: Просмотр условий и лимитов задач открытого контеста (доступно участнику в любое время).
+description: Просмотр условий и лимитов задач контеста (доступно кандидату во время активной попытки).
 url: '{{baseUrl}}/api/contests/{{contestId}}/tasks'
 method: GET
 headers:

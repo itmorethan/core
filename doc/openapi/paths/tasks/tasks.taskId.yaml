@@ -5,7 +5,7 @@ get:
   operationId: getTask
   summary: Get a task
   description: |
-    A candidate must be a participant of a contest with the task.
+    A candidate must have an active participation attempt in a contest containing the task.
   security:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ TEAM_LEAD ]

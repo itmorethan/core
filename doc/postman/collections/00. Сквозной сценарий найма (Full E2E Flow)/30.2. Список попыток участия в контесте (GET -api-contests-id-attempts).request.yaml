@@ -1,5 +1,5 @@
 $kind: http-request
-name: 32.2. Список попыток участия в контесте (GET /api/contests/:id/attempts)
+name: 30.2. Список попыток участия в контесте (GET /api/contests/:id/attempts)
 description: Получение списка попыток участия кандидата в контесте.
 url: '{{baseUrl}}/api/contests/{{contestId}}/attempts'
 method: GET
@@ -20,4 +20,4 @@ scripts:
         pm.expect(found.active).to.eql(true);
     });
   language: text/javascript
-order: 32700
+order: 30700

@@ -5,10 +5,10 @@ get:
   operationId: listContestTasks
   summary: List tasks of a contest
   description: |
-    Statements of the tasks. Always open for reading to contest participants and authorized internal users.
+    Statements of the tasks. Candidates can view them only while they have an active participation attempt.
     Examples are available at `/api/tasks/{taskId}/tests`.
 
-    A candidate must be a participant of the contest.
+    A candidate must be a participant of the contest with an active attempt.
   security:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ HR ]
