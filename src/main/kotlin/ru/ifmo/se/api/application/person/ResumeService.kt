@@ -3,6 +3,8 @@ package ru.ifmo.se.api.application.person
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import ru.ifmo.se.api.application.common.inTransaction
+import ru.ifmo.se.api.domain.common.PageQuery
+import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.Resume
 import ru.ifmo.se.api.domain.person.ResumeId
@@ -70,6 +72,15 @@ class ResumeService(
             throw ResumeLockedException()
         }
         return resume
+    }
+
+    @ReadOnlyDataAccess
+    fun listResumes(
+        currentPerson: Person,
+        pageQuery: PageQuery,
+    ): PageResult<Resume> {
+        resumePolicy.checkCanList(currentPerson)
+        return resumeRepository.findAllByCandidateId(currentPerson.id, pageQuery)
     }
 
     @ReadOnlyDataAccess

@@ -2,6 +2,8 @@ package ru.ifmo.se.api.application.person
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.domain.common.PageQuery
+import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.person.Form
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.FormLockedException
@@ -37,6 +39,15 @@ class FormService(
                 skillIds = command.skillIds,
             )
         return formRepository.save(form)
+    }
+
+    @ReadOnlyDataAccess
+    fun listForms(
+        currentPerson: Person,
+        pageQuery: PageQuery,
+    ): PageResult<Form> {
+        formPolicy.checkCanList(currentPerson)
+        return formRepository.findAllByCandidateId(currentPerson.id, pageQuery)
     }
 
     @ReadOnlyDataAccess

@@ -8,6 +8,12 @@ import ru.ifmo.se.api.domain.person.Resume
 
 @Component
 class ResumePolicy {
+    fun checkCanList(caller: Person) {
+        if (caller.role != PersonRole.CANDIDATE) {
+            throw AccessDeniedException("Access is denied. Only candidates can list their own resumes.")
+        }
+    }
+
     fun checkCanAccess(
         caller: Person,
         resume: Resume,
