@@ -1,6 +1,8 @@
 package ru.ifmo.se.api.presentation.person
 
 import jakarta.validation.Valid
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -11,13 +13,18 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import ru.ifmo.se.api.application.person.CreateFormCommand
 import ru.ifmo.se.api.application.person.FormService
 import ru.ifmo.se.api.application.person.UpdateFormCommand
+import ru.ifmo.se.api.domain.common.PageQuery
+import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
+import ru.ifmo.se.api.presentation.common.PageResponse
+import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
@@ -28,6 +35,24 @@ class FormController(
     private val formService: FormService,
     private val formResponseMapper: FormResponseMapper,
 ) {
+    @GetMapping
+    @RequiresRole(PersonRole.CANDIDATE)
+    fun listForms(
+        @AuthenticationPrincipal currentPerson: Person,
+        @Min(0) @RequestParam(defaultValue = "0") page: Int,
+        @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
+    ): ResponseEntity<PageResponse<FormResponse>> {
+        val pageQuery =
+            PageQuery(
+                pageNumber = page,
+                pageSize = size,
+                sortBy = "id",
+                sortOrder = SortDirection.DESC,
+            )
+        val pageResult = formService.listForms(currentPerson, pageQuery)
+        return ResponseEntity.ok(pageResult.toPageResponse(size, formResponseMapper::toResponse))
+    }
+
     @PostMapping
     @RequiresRole(PersonRole.CANDIDATE, PersonRole.ADMIN)
     fun createForm(

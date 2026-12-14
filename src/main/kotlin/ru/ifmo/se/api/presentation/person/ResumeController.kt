@@ -1,6 +1,8 @@
 package ru.ifmo.se.api.presentation.person
 
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.validation.constraints.Max
+import jakarta.validation.constraints.Min
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
@@ -18,10 +20,14 @@ import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import ru.ifmo.se.api.application.person.ResumeService
 import ru.ifmo.se.api.application.person.UploadResumeCommand
+import ru.ifmo.se.api.domain.common.PageQuery
+import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.person.ResumeBadRequestException
 import ru.ifmo.se.api.domain.person.ResumeId
+import ru.ifmo.se.api.presentation.common.PageResponse
+import ru.ifmo.se.api.presentation.common.toPageResponse
 import ru.ifmo.se.common.security.RequiresRole
 import java.util.UUID
 
@@ -32,6 +38,24 @@ class ResumeController(
     private val resumeService: ResumeService,
     private val resumeResponseMapper: ResumeResponseMapper,
 ) {
+    @GetMapping
+    @RequiresRole(PersonRole.CANDIDATE)
+    fun listResumes(
+        @AuthenticationPrincipal currentPerson: Person,
+        @Min(0) @RequestParam(defaultValue = "0") page: Int,
+        @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
+    ): ResponseEntity<PageResponse<ResumeResponse>> {
+        val pageQuery =
+            PageQuery(
+                pageNumber = page,
+                pageSize = size,
+                sortBy = "id",
+                sortOrder = SortDirection.DESC,
+            )
+        val pageResult = resumeService.listResumes(currentPerson, pageQuery)
+        return ResponseEntity.ok(pageResult.toPageResponse(size, resumeResponseMapper::toResponse))
+    }
+
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @RequiresRole(PersonRole.CANDIDATE, PersonRole.ADMIN)
     fun uploadResume(
