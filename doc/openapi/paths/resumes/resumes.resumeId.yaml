@@ -4,9 +4,15 @@ get:
   tags: [ Applications ]
   operationId: getResume
   summary: Get resume metadata
-  description: Candidates can access only their own resumes; administrators can access any resume.
+  description: |
+    Candidates can access only their own resumes. HR and managers can access resumes attached to applications
+    of their company's vacancies; team leads can access resumes attached to applications of their team's vacancies;
+    administrators can access any resume.
   security:
     - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ MANAGER ]
     - CookieAuth: [ ADMIN ]
   responses:
     '200':
