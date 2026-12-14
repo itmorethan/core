@@ -9,12 +9,10 @@ import software.amazon.awssdk.services.s3.model.DeleteObjectRequest
 import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
-import software.amazon.awssdk.services.s3.presigner.S3Presigner
 
 @Service
 class S3FileStorage(
     private val s3Client: S3Client,
-    private val s3Presigner: S3Presigner,
     @Value("\${storage.s3.bucket}")
     private val bucket: String,
 ) : FileStorageDeleter {
