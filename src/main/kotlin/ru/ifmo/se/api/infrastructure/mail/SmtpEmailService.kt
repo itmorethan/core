@@ -1,5 +1,6 @@
 package ru.ifmo.se.api.infrastructure.mail
 
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.mail.SimpleMailMessage
 import org.springframework.mail.javamail.JavaMailSender
 import org.springframework.stereotype.Service
@@ -10,6 +11,8 @@ import java.util.UUID
 @Service
 class SmtpEmailService(
     private val mailSender: JavaMailSender,
+    @Value("\${app.mail.from:\${spring.mail.username}}")
+    private val fromEmail: String,
 ) : EmailService {
     override fun sendTemporaryPassword(
         toEmail: String,
@@ -17,6 +20,7 @@ class SmtpEmailService(
     ) {
         val message =
             SimpleMailMessage().apply {
+                from = fromEmail
                 setTo(toEmail)
                 subject = "ITMO're than team - Account Creation"
                 text =
@@ -36,6 +40,7 @@ class SmtpEmailService(
     ) {
         val message =
             SimpleMailMessage().apply {
+                from = fromEmail
                 setTo(toEmail)
                 subject = "ITMO're than team - Interview Invitation"
                 text =
@@ -54,6 +59,7 @@ class SmtpEmailService(
     ) {
         val message =
             SimpleMailMessage().apply {
+                from = fromEmail
                 setTo(toEmail)
                 subject = "ITMO're than team - Application Update"
                 text =
