@@ -112,6 +112,9 @@ class ResumeController(
     @GetMapping("/{resumeId}")
     @RequiresRole(
         PersonRole.CANDIDATE,
+        PersonRole.HR,
+        PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun getResume(
@@ -125,6 +128,9 @@ class ResumeController(
     @GetMapping("/{resumeId}/content")
     @RequiresRole(
         PersonRole.CANDIDATE,
+        PersonRole.HR,
+        PersonRole.TEAM_LEAD,
+        PersonRole.MANAGER,
         PersonRole.ADMIN,
     )
     fun downloadResume(
@@ -135,7 +141,7 @@ class ResumeController(
         val mediaType =
             MediaTypeFactory
                 .getMediaType(resume.filename)
-                .orElse(MediaType.APPLICATION_OCTET_STREAM)
+                .orElse(null) ?: MediaType.APPLICATION_OCTET_STREAM
 
         return ResponseEntity
             .ok()
