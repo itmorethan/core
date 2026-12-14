@@ -60,8 +60,23 @@ interface JpaSubmissionRepository :
         pageable: Pageable,
     ): List<UUID>
 
-    @Query("SELECT s.snapshotS3key FROM SubmissionEntity s WHERE s.snapshotS3key IN :keys")
-    fun findExistingSnapshotS3Keys(
-        @Param("keys") keys: Collection<String>,
-    ): Set<String>
+    @Query("SELECT s.snapshotS3key FROM SubmissionEntity s WHERE s.task.id = :taskId")
+    fun findSnapshotS3KeysByTaskId(
+        @Param("taskId") taskId: UUID,
+    ): List<String>
+
+    @Query("SELECT s.snapshotS3key FROM SubmissionEntity s WHERE s.contest.id = :contestId")
+    fun findSnapshotS3KeysByContestId(
+        @Param("contestId") contestId: UUID,
+    ): List<String>
+
+    @Query("SELECT s.snapshotS3key FROM SubmissionEntity s WHERE s.sender.id = :senderId")
+    fun findSnapshotS3KeysBySenderId(
+        @Param("senderId") senderId: UUID,
+    ): List<String>
+
+    @Query("SELECT s.snapshotS3key FROM SubmissionEntity s WHERE s.contest.company.id = :companyId")
+    fun findSnapshotS3KeysByCompanyId(
+        @Param("companyId") companyId: UUID,
+    ): List<String>
 }
