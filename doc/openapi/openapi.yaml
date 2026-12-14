@@ -636,6 +636,12 @@ components:
     VacancyPage:
       $ref: "./schemas/page/VacancyPage.yaml"
 
+    ResumePage:
+      $ref: "./schemas/page/ResumePage.yaml"
+
+    FormPage:
+      $ref: "./schemas/page/FormPage.yaml"
+
     ApplicationPage:
       $ref: "./schemas/page/ApplicationPage.yaml"
 

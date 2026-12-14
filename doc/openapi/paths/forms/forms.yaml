@@ -1,3 +1,26 @@
+get:
+  tags: [ Applications ]
+  operationId: listForms
+  summary: List current candidate's forms
+  description: Returns a page of forms created by the current candidate.
+  security:
+    - CookieAuth: [ CANDIDATE ]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/PageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/PageSize"
+  responses:
+    "200":
+      description: A page of candidate forms.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/FormPage"
+    "400":
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    "401":
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    "403":
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
 post:
   tags: [ Applications ]
   operationId: createForm
