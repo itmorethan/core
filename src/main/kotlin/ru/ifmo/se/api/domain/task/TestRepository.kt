@@ -16,6 +16,4 @@ interface TestRepository {
     fun deleteAll(ids: List<TestId>)
 
     fun deleteAllByTaskId(taskId: TaskId)
-
-    fun findExistingS3Keys(keys: Collection<String>): Set<String>
 }

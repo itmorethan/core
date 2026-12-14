@@ -3,6 +3,7 @@ package ru.ifmo.se.api.infrastructure.postgres.person
 import jakarta.persistence.criteria.Predicate
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Repository
+import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.organization.CompanyId
@@ -12,13 +13,18 @@ import ru.ifmo.se.api.domain.person.PersonFilter
 import ru.ifmo.se.api.domain.person.PersonId
 import ru.ifmo.se.api.domain.person.PersonRepository
 import ru.ifmo.se.api.domain.person.PersonRole
+import ru.ifmo.se.api.domain.storage.FileDeletionOutboxRepository
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
+import ru.ifmo.se.api.infrastructure.postgres.submission.JpaSubmissionRepository
 import java.util.UUID
 
 @Repository
 class PersonRepositoryImpl(
     private val repo: JpaPersonRepository,
+    private val resumeRepo: JpaResumeRepository,
+    private val submissionRepo: JpaSubmissionRepository,
+    private val outboxRepository: FileDeletionOutboxRepository,
     private val mapper: PersonEntityMapper,
 ) : PersonRepository {
     override fun findById(id: PersonId): Person? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
@@ -28,17 +34,26 @@ class PersonRepositoryImpl(
 
     override fun save(person: Person): Person = mapper.toDomain(repo.save(mapper.toEntity(person)))
 
+    @Transactional
     override fun delete(person: Person) {
-        repo.deleteById(person.id.value)
+        deletePersonAndEnqueueFiles(person.id.value)
     }
 
+    @Transactional
     override fun deleteById(id: PersonId): Boolean =
         if (repo.existsById(id.value)) {
-            repo.deleteById(id.value)
+            deletePersonAndEnqueueFiles(id.value)
             true
         } else {
             false
         }
+
+    private fun deletePersonAndEnqueueFiles(personId: UUID) {
+        val resumeKeys = resumeRepo.findAllByCandidateId(personId).map { it.s3key }
+        val submissionKeys = submissionRepo.findSnapshotS3KeysBySenderId(personId)
+        repo.deleteById(personId)
+        outboxRepository.enqueueAll(resumeKeys + submissionKeys)
+    }
 
     override fun findByEmail(email: String): Person? = repo.findByEmail(email).map(mapper::toDomain).orElse(null)
 

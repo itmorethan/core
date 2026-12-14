@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.s3.presigner.S3Presigner
 import java.net.URI
 
 @Configuration
-@EnableConfigurationProperties(StorageGarbageCollectionProperties::class)
+@EnableConfigurationProperties(FileDeletionOutboxProperties::class)
 class S3ClientConfiguration(
     @Value("\${storage.s3.endpoint}")
     private val endpoint: String,
