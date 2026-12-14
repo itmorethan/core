@@ -30,5 +30,6 @@
     <include file="db/changelog/changesets/23-update-default-languages.sql"/>
     <include file="db/changelog/changesets/24-contest-attempts.sql"/>
     <include file="db/changelog/changesets/25-contest-company.sql"/>
+    <include file="db/changelog/changesets/26-file-deletion-outbox.sql"/>
 
 </databaseChangeLog>

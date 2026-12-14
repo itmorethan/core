@@ -11,17 +11,21 @@ import ru.ifmo.se.api.domain.contest.ContestFilter
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.person.PersonId
+import ru.ifmo.se.api.domain.storage.FileDeletionOutboxRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
 import ru.ifmo.se.api.infrastructure.postgres.person.PersonEntity
+import ru.ifmo.se.api.infrastructure.postgres.submission.JpaSubmissionRepository
 import ru.ifmo.se.api.infrastructure.postgres.vacancy.VacancyEntity
 import java.util.UUID
 
 @Repository
 class ContestRepositoryImpl(
     private val repo: JpaContestRepository,
+    private val submissionRepo: JpaSubmissionRepository,
+    private val outboxRepository: FileDeletionOutboxRepository,
     private val mapper: ContestEntityMapper,
 ) : ContestRepository {
     override fun findById(id: ContestId): Contest? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
@@ -65,7 +69,12 @@ class ContestRepositoryImpl(
         return mapper.toDomain(repo.save(entity))
     }
 
-    override fun delete(id: ContestId) = repo.deleteById(id.value)
+    @Transactional
+    override fun delete(id: ContestId) {
+        val submissionKeys = submissionRepo.findSnapshotS3KeysByContestId(id.value)
+        repo.deleteById(id.value)
+        outboxRepository.enqueueAll(submissionKeys)
+    }
 
     override fun isParticipant(
         contestId: ContestId,

@@ -1,5 +1,7 @@
 package ru.ifmo.se.api.infrastructure.postgres.person
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
@@ -7,6 +9,11 @@ import org.springframework.data.repository.query.Param
 import java.util.UUID
 
 interface JpaFormRepository : JpaRepository<FormEntity, UUID> {
+    fun findAllByCandidateId(
+        candidateId: UUID,
+        pageable: Pageable,
+    ): Page<FormEntity>
+
     @Modifying
     @Query(
         value = "UPDATE form SET skill_ids = array_remove(skill_ids, :skillId) WHERE :skillId = ANY(skill_ids)",

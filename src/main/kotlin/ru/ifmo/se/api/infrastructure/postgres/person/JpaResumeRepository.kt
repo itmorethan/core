@@ -1,13 +1,15 @@
 package ru.ifmo.se.api.infrastructure.postgres.person
 
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.repository.JpaRepository
-import org.springframework.data.jpa.repository.Query
-import org.springframework.data.repository.query.Param
 import java.util.UUID
 
 interface JpaResumeRepository : JpaRepository<ResumeEntity, UUID> {
-    @Query("SELECT r.s3key FROM ResumeEntity r WHERE r.s3key IN :keys")
-    fun findExistingS3Keys(
-        @Param("keys") keys: Collection<String>,
-    ): Set<String>
+    fun findAllByCandidateId(candidateId: UUID): List<ResumeEntity>
+
+    fun findAllByCandidateId(
+        candidateId: UUID,
+        pageable: Pageable,
+    ): Page<ResumeEntity>
 }

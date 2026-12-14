@@ -5,9 +5,14 @@ get:
   operationId: downloadResume
   summary: Download a resume
   description: |
-    A candidate may download only their own resumes; administrators may download any resume.
+    A candidate may download only their own resumes. HR and managers may download resumes attached to applications
+    of their company's vacancies; team leads may download resumes attached to applications of their team's vacancies;
+    administrators may download any resume.
   security:
     - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ HR ]
+    - CookieAuth: [ TEAM_LEAD ]
+    - CookieAuth: [ MANAGER ]
     - CookieAuth: [ ADMIN ]
   responses:
     '200':

@@ -8,6 +8,12 @@ import ru.ifmo.se.api.domain.person.PersonRole
 
 @Component
 class FormPolicy {
+    fun checkCanList(caller: Person) {
+        if (caller.role != PersonRole.CANDIDATE) {
+            throw AccessDeniedException("Access is denied. Only candidates can list their own forms.")
+        }
+    }
+
     fun checkCanAccess(
         caller: Person,
         form: Form,

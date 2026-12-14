@@ -3,6 +3,10 @@ package ru.ifmo.se.api.application.person
 import org.springframework.stereotype.Service
 import org.springframework.transaction.support.TransactionTemplate
 import ru.ifmo.se.api.application.common.inTransaction
+import ru.ifmo.se.api.domain.common.PageQuery
+import ru.ifmo.se.api.domain.common.PageResult
+import ru.ifmo.se.api.domain.organization.Team
+import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.Resume
 import ru.ifmo.se.api.domain.person.ResumeId
@@ -11,6 +15,7 @@ import ru.ifmo.se.api.domain.person.ResumeNotFoundException
 import ru.ifmo.se.api.domain.person.ResumeRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
 
@@ -20,6 +25,8 @@ class ResumeService(
     private val resumeStorage: ResumeStorage,
     private val resumePolicy: ResumePolicy,
     private val applicationRepository: ApplicationRepository,
+    private val vacancyRepository: VacancyRepository,
+    private val teamRepository: TeamRepository,
     private val transactionTemplate: TransactionTemplate,
 ) {
     @WriteDataAccess
@@ -73,12 +80,21 @@ class ResumeService(
     }
 
     @ReadOnlyDataAccess
+    fun listResumes(
+        currentPerson: Person,
+        pageQuery: PageQuery,
+    ): PageResult<Resume> {
+        resumePolicy.checkCanList(currentPerson)
+        return resumeRepository.findAllByCandidateId(currentPerson.id, pageQuery)
+    }
+
+    @ReadOnlyDataAccess
     fun getResume(
         currentPerson: Person,
         resumeId: ResumeId,
     ): Resume {
         val resume = resumeRepository.findById(resumeId) ?: throw ResumeNotFoundException()
-        resumePolicy.checkCanAccess(currentPerson, resume)
+        resumePolicy.checkCanAccess(currentPerson, resume, findApplicationTeams(resume.id))
         return resume
     }
 
@@ -88,8 +104,16 @@ class ResumeService(
         resumeId: ResumeId,
     ): Pair<Resume, ByteArray> {
         val resume = resumeRepository.findById(resumeId) ?: throw ResumeNotFoundException()
-        resumePolicy.checkCanAccess(currentPerson, resume)
+        resumePolicy.checkCanAccess(currentPerson, resume, findApplicationTeams(resume.id))
         val bytes = resumeStorage.load(resume.s3key)
         return resume to bytes
+    }
+
+    private fun findApplicationTeams(resumeId: ResumeId): List<Team> {
+        val vacancyIds = applicationRepository.findAllByResumeId(resumeId).map { it.vacancyId }
+        if (vacancyIds.isEmpty()) return emptyList()
+        val teamIds = vacancyRepository.findAllById(vacancyIds).map { it.teamId }
+        if (teamIds.isEmpty()) return emptyList()
+        return teamRepository.findAllById(teamIds)
     }
 }

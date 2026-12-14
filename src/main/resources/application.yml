@@ -53,9 +53,8 @@ app:
       delay-ms: 3600000
       lookback-days: 7
   storage:
-    gc:
+    outbox:
       enabled: true
-      cron: "0 0 3 * * *"
-      grace-period: PT1H
-      batch-size: 500
+      delay-ms: 10000
+      batch-size: 50
 

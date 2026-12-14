@@ -1,3 +1,26 @@
+get:
+  tags: [ Applications ]
+  operationId: listResumes
+  summary: List current candidate's resumes
+  description: Returns a page of resumes uploaded by the current candidate.
+  security:
+    - CookieAuth: [ CANDIDATE ]
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/PageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/PageSize"
+  responses:
+    '200':
+      description: A page of resumes.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/ResumePage"
+    '400':
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
 post:
   tags: [ Applications ]
   operationId: uploadResume
