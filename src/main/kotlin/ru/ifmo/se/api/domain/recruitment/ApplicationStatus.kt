@@ -7,4 +7,11 @@ enum class ApplicationStatus {
     INTERVIEW,
     OFFER,
     REJECTED,
+    ;
+
+    val isScreening: Boolean
+        get() = this == NEW || this == REVIEW
+
+    val hasContestAccess: Boolean
+        get() = this == CONTEST || this == INTERVIEW || this == OFFER
 }

@@ -67,7 +67,7 @@ class InterviewService(
             throw InterviewBadRequestException("scheduledEnd must be later than scheduledStart.")
         }
 
-        if (application.status == ApplicationStatus.NEW ||
+        if (application.status.isScreening ||
             application.status == ApplicationStatus.REJECTED ||
             application.status == ApplicationStatus.OFFER
         ) {

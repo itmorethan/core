@@ -108,10 +108,6 @@ class ApplicationService(
             )
 
         val saved = applicationRepository.save(application)
-        val contests = contestRepository.findByVacancyId(command.vacancyId)
-        contests.forEach { contest ->
-            contestRepository.addParticipant(contest.id, currentPerson.id)
-        }
         return assembleDetails(saved)
     }
 
@@ -174,6 +170,11 @@ class ApplicationService(
 
         val updated = application.copy(status = command.status)
         applicationRepository.save(updated)
+        if (command.status == ApplicationStatus.CONTEST) {
+            contestRepository.findByVacancyId(application.vacancyId).forEach { contest ->
+                contestRepository.addParticipant(contest.id, application.candidateId)
+            }
+        }
     }
 
     @WriteDataAccess
