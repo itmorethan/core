@@ -18,8 +18,8 @@ import ru.ifmo.se.api.application.auth.LoginCommand
 import ru.ifmo.se.api.application.auth.RefreshTokenPolicy
 import ru.ifmo.se.api.application.auth.RegisterCommand
 import ru.ifmo.se.api.domain.auth.InvalidRefreshTokenException
-import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.presentation.person.PersonResponse
+import ru.ifmo.se.api.presentation.person.PersonResponseMapper
 import java.time.Duration
 
 @RestController
@@ -28,6 +28,7 @@ class AuthController(
     private val authService: AuthService,
     private val accessTokenPolicy: AccessTokenPolicy,
     private val refreshTokenPolicy: RefreshTokenPolicy,
+    private val personResponseMapper: PersonResponseMapper,
 ) {
     @PostMapping("/accounts")
     fun createAccount(
@@ -48,7 +49,7 @@ class AuthController(
             .status(HttpStatus.CREATED)
             .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
             .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-            .body(toPersonResponse(result.person))
+            .body(personResponseMapper.toResponse(result.person))
     }
 
     @PostMapping("/sessions")
@@ -69,7 +70,7 @@ class AuthController(
             .status(HttpStatus.CREATED)
             .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
             .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-            .body(toPersonResponse(result.person))
+            .body(personResponseMapper.toResponse(result.person))
     }
 
     @DeleteMapping("/sessions/current")
@@ -103,19 +104,8 @@ class AuthController(
             .status(HttpStatus.CREATED)
             .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
             .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-            .body(toPersonResponse(result.person))
+            .body(personResponseMapper.toResponse(result.person))
     }
-
-    private fun toPersonResponse(person: Person): PersonResponse =
-        PersonResponse(
-            id = person.id.value,
-            name = person.name,
-            email = person.email,
-            role = person.role,
-            company = null,
-            team = null,
-            githubUsername = person.githubUsername,
-        )
 
     private fun createAccessTokenCookie(
         token: String,
