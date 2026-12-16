@@ -3,6 +3,7 @@ package ru.ifmo.se.api.application.interview
 import org.springframework.security.access.AccessDeniedException
 import org.springframework.stereotype.Component
 import ru.ifmo.se.api.domain.interview.Interview
+import ru.ifmo.se.api.domain.interview.InterviewStatus
 import ru.ifmo.se.api.domain.organization.Team
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRole
@@ -21,7 +22,12 @@ class InterviewFeedbackPolicy {
         }
 
         if (caller.role == PersonRole.CANDIDATE) {
-            throw AccessDeniedException("Access is denied. The feedback is hidden from the candidate.")
+            if (interview.candidateId == caller.id && interview.status == InterviewStatus.COMPLETED) {
+                return
+            }
+            throw AccessDeniedException(
+                "Access is denied. Candidates can view feedback only for their own completed interviews.",
+            )
         }
 
         val companyId = caller.companyId

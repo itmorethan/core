@@ -13,6 +13,7 @@ import ru.ifmo.se.api.domain.interview.InterviewFilter
 import ru.ifmo.se.api.domain.interview.InterviewId
 import ru.ifmo.se.api.domain.interview.InterviewNotFoundException
 import ru.ifmo.se.api.domain.interview.InterviewRepository
+import ru.ifmo.se.api.domain.interview.InterviewStatus
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
@@ -161,7 +162,7 @@ class InterviewService(
                 ?: throw VacancyNotFoundException()
 
         val feedback =
-            if (currentPerson.role == PersonRole.CANDIDATE) {
+            if (currentPerson.role == PersonRole.CANDIDATE && interview.status != InterviewStatus.COMPLETED) {
                 null
             } else {
                 interviewFeedbackRepository.findByInterviewId(interview.id)

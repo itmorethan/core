@@ -27,6 +27,7 @@ class InterviewFeedbackController(
 ) {
     @GetMapping("/{interviewId}/feedback")
     @RequiresRole(
+        PersonRole.CANDIDATE,
         PersonRole.HR,
         PersonRole.TEAM_LEAD,
         PersonRole.MANAGER,
