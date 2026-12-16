@@ -5,9 +5,7 @@ get:
   operationId: getInterview
   summary: Get an interview
   description: |
-    The feedback is hidden from the candidate.
-
-    A candidate may view only the own interviews.
+    A candidate may view only their own interviews. Feedback is included for completed interviews.
   security:
     - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ HR ]
