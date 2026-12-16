@@ -8,6 +8,7 @@ import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonNotFoundException
 import ru.ifmo.se.api.domain.person.PersonRepository
+import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.recruitment.ApplicationMaxResponsesReachedException
 import ru.ifmo.se.api.domain.recruitment.ApplicationNotFoundException
@@ -103,8 +104,13 @@ class ApplicationResponseService(
             throw ApplicationNotInReviewStatusException()
         }
 
+        val requiredResponses =
+            personRepository
+                .countByCompanyIdAndRole(team.companyId, PersonRole.HR)
+                .coerceIn(1L, 2L)
+
         val currentCount = applicationResponseRepository.countByApplicationId(applicationId)
-        if (currentCount >= 2) {
+        if (currentCount >= requiredResponses) {
             throw ApplicationMaxResponsesReachedException()
         }
 
@@ -125,7 +131,7 @@ class ApplicationResponseService(
         reservationService.release(applicationId)
 
         val nextStatus =
-            if (currentCount + 1 >= 2) {
+            if (currentCount + 1 >= requiredResponses) {
                 ApplicationStatus.CONTEST
             } else {
                 ApplicationStatus.REVIEW
