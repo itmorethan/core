@@ -4,7 +4,10 @@ get:
   tags: [ Interviews ]
   operationId: getInterviewFeedback
   summary: Get the feedback of an interview
+  description: |
+    A candidate may view feedback only for their own completed interviews.
   security:
+    - CookieAuth: [ CANDIDATE ]
     - CookieAuth: [ HR ]
     - CookieAuth: [ TEAM_LEAD ]
     - CookieAuth: [ MANAGER ]

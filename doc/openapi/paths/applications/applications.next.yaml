@@ -3,7 +3,7 @@ get:
   operationId: takeNextApplication
   summary: Take the next application for screening
   description: |
-    Reserves the next unscreened application of the HR's company in `REVIEW` status for 30 minutes.
+    Reserves the next unscreened application of the HR's company in `NEW` or `REVIEW` status for 30 minutes.
     Applications already assessed by another HR are prioritised first, then ordered by identifier.
     Returns `204` if the queue is empty or the HR is not assigned to a company.
   security:

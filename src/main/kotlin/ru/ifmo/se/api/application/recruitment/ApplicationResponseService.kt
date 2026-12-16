@@ -2,11 +2,13 @@ package ru.ifmo.se.api.application.recruitment
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonNotFoundException
 import ru.ifmo.se.api.domain.person.PersonRepository
+import ru.ifmo.se.api.domain.person.PersonRole
 import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.recruitment.ApplicationMaxResponsesReachedException
 import ru.ifmo.se.api.domain.recruitment.ApplicationNotFoundException
@@ -27,6 +29,7 @@ class ApplicationResponseService(
     private val applicationResponseRepository: ApplicationResponseRepository,
     private val applicationRepository: ApplicationRepository,
     private val vacancyRepository: VacancyRepository,
+    private val contestRepository: ContestRepository,
     private val teamRepository: TeamRepository,
     private val personRepository: PersonRepository,
     private val applicationService: ApplicationService,
@@ -97,12 +100,17 @@ class ApplicationResponseService(
 
         applicationResponsePolicy.checkCanCreate(currentPerson, vacancy, team)
 
-        if (application.status != ApplicationStatus.REVIEW) {
+        if (!application.status.isScreening) {
             throw ApplicationNotInReviewStatusException()
         }
 
+        val requiredResponses =
+            personRepository
+                .countByCompanyIdAndRole(team.companyId, PersonRole.HR)
+                .coerceIn(1L, 2L)
+
         val currentCount = applicationResponseRepository.countByApplicationId(applicationId)
-        if (currentCount >= 2) {
+        if (currentCount >= requiredResponses) {
             throw ApplicationMaxResponsesReachedException()
         }
 
@@ -121,6 +129,21 @@ class ApplicationResponseService(
 
         val saved = applicationResponseRepository.save(domainResponse)
         reservationService.release(applicationId)
+
+        val nextStatus =
+            if (currentCount + 1 >= requiredResponses) {
+                ApplicationStatus.CONTEST
+            } else {
+                ApplicationStatus.REVIEW
+            }
+        if (application.status != nextStatus) {
+            applicationRepository.save(application.copy(status = nextStatus))
+        }
+        if (nextStatus == ApplicationStatus.CONTEST) {
+            contestRepository.findByVacancyId(application.vacancyId).forEach { contest ->
+                contestRepository.addParticipant(contest.id, application.candidateId)
+            }
+        }
         return ApplicationResponseDetails(response = saved, hr = currentPerson)
     }
 

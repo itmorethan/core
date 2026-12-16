@@ -15,7 +15,7 @@ class VacancyContestPolicy {
     fun checkCanListContests(
         caller: Person?,
         team: Team,
-        isCandidateApplicant: Boolean,
+        hasContestAccess: Boolean,
     ) {
         if (caller == null) {
             throw AccessDeniedException("Full authentication is required to access this resource.")
@@ -26,8 +26,8 @@ class VacancyContestPolicy {
         }
 
         if (caller.role == PersonRole.CANDIDATE) {
-            if (!isCandidateApplicant) {
-                throw AccessDeniedException("A candidate sees the contests only after applying to the vacancy.")
+            if (!hasContestAccess) {
+                throw AccessDeniedException("A candidate sees the contests only after passing HR screening.")
             }
             return
         }

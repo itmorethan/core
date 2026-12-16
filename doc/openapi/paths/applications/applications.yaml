@@ -62,7 +62,7 @@ post:
   summary: Apply to a vacancy
   description: |
     Creates an application for the current candidate using either an existing `formId` or an inline `form`.
-    The candidate becomes a participant of the contests attached to the vacancy.
+    Contest access is granted only after HR screening completes (status `CONTEST`).
   security:
     - CookieAuth: [ CANDIDATE ]
   requestBody:

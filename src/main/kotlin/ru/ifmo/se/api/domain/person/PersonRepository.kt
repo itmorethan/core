@@ -24,6 +24,11 @@ interface PersonRepository {
 
     fun findAllByRole(role: PersonRole): List<Person>
 
+    fun countByCompanyIdAndRole(
+        companyId: CompanyId,
+        role: PersonRole,
+    ): Long
+
     fun findByFilter(
         filter: PersonFilter,
         page: PageQuery,

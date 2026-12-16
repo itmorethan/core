@@ -5,7 +5,7 @@ get:
   operationId: listVacancyContests
   summary: List selection contests of a vacancy
   description: |
-    A candidate sees the contests only after applying to the vacancy.
+    A candidate sees the contests only after passing HR screening (status `CONTEST` or further).
     Internal users see contests of their own company's vacancies; administrators see any vacancy's contests.
     Unauthenticated requests are rejected with `403` (or `404` if the vacancy does not exist).
   responses:
