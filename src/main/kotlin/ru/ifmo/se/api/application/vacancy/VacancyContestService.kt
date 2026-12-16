@@ -32,10 +32,12 @@ class VacancyContestService(
     ): List<Contest> {
         val vacancy = vacancyRepository.findById(vacancyId) ?: throw VacancyNotFoundException()
         val team = teamRepository.findById(vacancy.teamId) ?: throw TeamNotFoundException()
-        val isCandidateApplicant =
-            caller?.let { applicationRepository.findByCandidateIdAndVacancyId(it.id, vacancyId) != null } ?: false
+        val hasContestAccess =
+            caller?.let {
+                applicationRepository.findByCandidateIdAndVacancyId(it.id, vacancyId)?.status?.hasContestAccess
+            } ?: false
 
-        vacancyContestPolicy.checkCanListContests(caller, team, isCandidateApplicant)
+        vacancyContestPolicy.checkCanListContests(caller, team, hasContestAccess)
         return contestRepository.findByVacancyId(vacancyId)
     }
 
@@ -55,9 +57,11 @@ class VacancyContestService(
         vacancyRepository.attachContest(vacancyId, contestId)
 
         val applications = applicationRepository.findAllByVacancyId(vacancyId)
-        applications.forEach { app ->
-            contestRepository.addParticipant(contestId, app.candidateId)
-        }
+        applications
+            .filter { it.status.hasContestAccess }
+            .forEach { app ->
+                contestRepository.addParticipant(contestId, app.candidateId)
+            }
     }
 
     @WriteDataAccess
