@@ -29,9 +29,10 @@ post:
   summary: Assess an application
   description: |
     Saves the metrics set by the current HR and recalculates the averaged score.
-    After the first assessment the application transitions from `NEW` to `REVIEW` status and returns to the screening queue for a second HR.
-    After the second assessment the application automatically transitions to `CONTEST` status
-    and the candidate becomes a participant of all contests attached to the vacancy.
+    When the company has 2 or more HRs, the first assessment transitions the application from `NEW` to `REVIEW`
+    and returns it to the screening queue for a second HR; the second assessment transitions it to `CONTEST`
+    and grants the candidate access to all contests attached to the vacancy.
+    If the company has only 1 HR, the application transitions directly to `CONTEST` after that single assessment.
   security:
     - CookieAuth: [ HR ]
   requestBody:
@@ -57,7 +58,7 @@ post:
       $ref: "../../openapi.yaml#/components/responses/NotFound"
     '409':
       description: |
-        The HR has already assessed the application, it was already assessed twice or
+        The HR has already assessed the application, it has already received the required number of assessments or
         it is not in the status `NEW` or `REVIEW`.
       content:
         application/problem+json:

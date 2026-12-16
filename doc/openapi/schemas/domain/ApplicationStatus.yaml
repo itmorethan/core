@@ -3,7 +3,7 @@ description: |
   Stage of the selection process.
   - `NEW` — submitted, awaiting HR screening.
   - `REVIEW` — currently being screened by HRs.
-  - `CONTEST` — HR screening completed (2 HR assessments); the candidate can now solve the selection contests.
+  - `CONTEST` — HR screening completed (2 HR assessments, or 1 if the company has a single HR); the candidate can now solve the selection contests.
   - `INTERVIEW` — a live-coding interview is scheduled or held.
   - `OFFER` — the team lead decided to hire the candidate.
   - `REJECTED` — the application was rejected at any stage or the vacancy was closed.
