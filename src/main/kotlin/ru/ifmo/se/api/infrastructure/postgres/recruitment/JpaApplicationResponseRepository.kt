@@ -14,7 +14,10 @@ interface JpaApplicationResponseRepository : JpaRepository<ApplicationResponseEn
     @Query(
         """
         SELECT a.id FROM ApplicationEntity a
-        WHERE a.status = ru.ifmo.se.api.domain.recruitment.ApplicationStatus.REVIEW
+        WHERE a.status IN (
+            ru.ifmo.se.api.domain.recruitment.ApplicationStatus.NEW,
+            ru.ifmo.se.api.domain.recruitment.ApplicationStatus.REVIEW
+        )
           AND a.vacancy.team.company.id = :companyId
           AND NOT EXISTS (
               SELECT 1 FROM ApplicationResponseEntity ar

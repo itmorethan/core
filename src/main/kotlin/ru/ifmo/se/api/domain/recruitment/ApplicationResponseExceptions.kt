@@ -9,7 +9,7 @@ class ApplicationResponseNotFoundException(
 ) : DomainNotFoundException(message)
 
 class ApplicationNotInReviewStatusException(
-    message: String = "The application is not in REVIEW status.",
+    message: String = "The application is not in NEW or REVIEW status.",
 ) : DomainConflictException(message)
 
 class ApplicationMaxResponsesReachedException(

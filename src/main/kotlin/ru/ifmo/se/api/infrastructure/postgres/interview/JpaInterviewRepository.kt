@@ -11,7 +11,7 @@ import java.util.UUID
 interface JpaInterviewRepository :
     JpaRepository<InterviewEntity, UUID>,
     JpaSpecificationExecutor<InterviewEntity> {
-    @Modifying
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(
         value = "CALL schedule_interview(:applicationId, :scheduledStart, :scheduledEnd)",
         nativeQuery = true,

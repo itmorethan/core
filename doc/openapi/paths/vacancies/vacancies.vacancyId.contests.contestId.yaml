@@ -6,7 +6,7 @@ put:
   operationId: attachContestToVacancy
   summary: Attach a contest to a vacancy
   description: |
-    Candidates applying to the vacancy become participants of the contest.
+    Candidates whose applications have passed HR screening (status `CONTEST` or further) become participants of the contest.
 
     Only a team lead of the team of the vacancy (or an administrator) may attach contests,
     and the contest must belong to the same company as the vacancy.

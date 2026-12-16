@@ -71,7 +71,7 @@ post:
             $ref: "../../openapi.yaml#/components/schemas/Interview"
     '400':
       description: |
-        The time interval is invalid or in the past, or the application is in status `NEW`, `REJECTED`, or `OFFER`.
+        The time interval is invalid or in the past, or the application is in status `NEW`, `REVIEW`, `REJECTED`, or `OFFER`.
       content:
         application/problem+json:
           schema:
