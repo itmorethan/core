@@ -66,14 +66,18 @@ class ApplicationService(
         }
 
         val resume =
-            resumeRepository.findById(command.resumeId)
+            resumeRepository
+                .findById(command.resumeId)
+                ?.takeIf { it.candidateId == currentPerson.id && !it.isArchived }
                 ?: throw ResumeNotFoundException()
 
         val formId =
             when {
                 command.formId != null -> {
                     val form =
-                        formRepository.findById(command.formId)
+                        formRepository
+                            .findById(command.formId)
+                            ?.takeIf { it.candidateId == currentPerson.id && !it.isArchived }
                             ?: throw FormNotFoundException()
                     form.id
                 }
