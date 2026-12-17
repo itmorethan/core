@@ -2,7 +2,7 @@ get:
   tags: [ Applications ]
   operationId: listForms
   summary: List current candidate's forms
-  description: Returns a page of forms created by the current candidate.
+  description: Returns a page of forms created by the current candidate, newest first. Deleted/archived forms are not listed.
   security:
     - CookieAuth: [ CANDIDATE ]
   parameters:

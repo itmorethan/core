@@ -1,6 +1,6 @@
 type: object
 description: Metadata of an uploaded resume file. The content is kept in the object storage.
-required: [ id, filename ]
+required: [ id, filename, createdAt ]
 properties:
   id:
     type: string
@@ -10,3 +10,7 @@ properties:
     type: string
     maxLength: 255
     description: Original name of the uploaded file.
+  createdAt:
+    type: string
+    format: date-time
+    description: Upload time.

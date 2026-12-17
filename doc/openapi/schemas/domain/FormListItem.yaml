@@ -1,0 +1,13 @@
+description: A form in the current candidate's list.
+allOf:
+  - $ref: "../../openapi.yaml#/components/schemas/Form"
+  - type: object
+    required: [ activeApplicationCount, editable ]
+    properties:
+      activeApplicationCount:
+        type: integer
+        minimum: 0
+        description: Applications that use it and have no decision yet (any status except `OFFER` and `REJECTED`); while above zero it cannot be deleted.
+      editable:
+        type: boolean
+        description: False once any application with this form has moved past `NEW`.

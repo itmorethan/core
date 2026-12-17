@@ -459,6 +459,12 @@ components:
     Form:
       $ref: "./schemas/domain/Form.yaml"
 
+    ResumeListItem:
+      $ref: "./schemas/domain/ResumeListItem.yaml"
+
+    FormListItem:
+      $ref: "./schemas/domain/FormListItem.yaml"
+
     WorkFormat:
       $ref: "./schemas/domain/WorkFormat.yaml"
 

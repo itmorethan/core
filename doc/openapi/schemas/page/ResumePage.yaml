@@ -6,4 +6,4 @@ allOf:
       content:
         type: array
         items:
-          $ref: "../../openapi.yaml#/components/schemas/Resume"
+          $ref: "../../openapi.yaml#/components/schemas/ResumeListItem"
