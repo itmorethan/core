@@ -7,7 +7,6 @@ data class CoderReportQueueProperties(
     val consumerGroup: String,
     val batchSize: Int,
     val pollTimeoutMs: Long,
-    val claimIdleMs: Long,
     val reconcile: ReconcileProperties,
 ) {
     data class ReconcileProperties(

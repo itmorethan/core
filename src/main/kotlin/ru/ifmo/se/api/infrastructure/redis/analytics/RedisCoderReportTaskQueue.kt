@@ -19,7 +19,8 @@ class RedisCoderReportTaskQueue(
             streamKey,
             mapOf(
                 FIELD_CODER_ID to task.coderId.toString(),
-                FIELD_DATE to task.date.toString(),
+                FIELD_FROM to task.from.toString(),
+                FIELD_TO to task.to.toString(),
             ),
             XAddOptions.none(),
         )
@@ -29,6 +30,7 @@ class RedisCoderReportTaskQueue(
 
     companion object {
         const val FIELD_CODER_ID = "coderId"
-        const val FIELD_DATE = "date"
+        const val FIELD_FROM = "from"
+        const val FIELD_TO = "to"
     }
 }

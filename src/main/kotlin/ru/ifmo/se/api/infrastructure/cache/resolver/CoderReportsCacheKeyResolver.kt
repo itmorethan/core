@@ -12,5 +12,5 @@ class CoderReportsCacheKeyResolver : CacheKeyResolver {
         return "analytics:coder-reports:$raw"
     }
 
-    override fun getTtl(): Duration = Duration.ofDays(7)
+    override fun getTtl(): Duration = Duration.ofHours(1)
 }

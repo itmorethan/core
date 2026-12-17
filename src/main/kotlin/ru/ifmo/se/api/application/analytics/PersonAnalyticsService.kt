@@ -40,7 +40,10 @@ class PersonAnalyticsService(
 
         personAnalyticsPolicy.checkCanView(caller, target)
 
-        val reports = coderReportRepository.findByCoderIdAndReportDateBetween(target.id, from, to)
+        val reports =
+            coderReportRepository
+                .findByCoderId(target.id)
+                .filter { !it.reportDate.isBefore(from) && !it.reportDate.isAfter(to) }
 
         val points = buildPoints(reports, granularity)
         val totals = reports.fold(ActivityMetrics.ZERO) { acc, r -> acc + r.metrics }

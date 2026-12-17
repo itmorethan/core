@@ -47,7 +47,6 @@ app:
     consumer-group: "coder-report-workers"
     batch-size: 10
     poll-timeout-ms: 2000
-    claim-idle-ms: 300000
     reconcile:
       enabled: true
       delay-ms: 3600000

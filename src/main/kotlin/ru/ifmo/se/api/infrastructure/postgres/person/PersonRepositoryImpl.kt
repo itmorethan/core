@@ -61,7 +61,7 @@ class PersonRepositoryImpl(
 
     override fun findAllByCompanyId(companyId: CompanyId): List<Person> = repo.findAllByCompanyId(companyId.value).map(mapper::toDomain)
 
-    override fun findAllByRole(role: PersonRole): List<Person> = repo.findAllByRole(role).map(mapper::toDomain)
+    override fun findAllByRoleIn(roles: Collection<PersonRole>): List<Person> = repo.findAllByRoleIn(roles).map(mapper::toDomain)
 
     override fun countByCompanyIdAndRole(
         companyId: CompanyId,

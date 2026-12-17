@@ -22,7 +22,7 @@ interface PersonRepository {
 
     fun findAllByCompanyId(companyId: CompanyId): List<Person>
 
-    fun findAllByRole(role: PersonRole): List<Person>
+    fun findAllByRoleIn(roles: Collection<PersonRole>): List<Person>
 
     fun countByCompanyIdAndRole(
         companyId: CompanyId,
