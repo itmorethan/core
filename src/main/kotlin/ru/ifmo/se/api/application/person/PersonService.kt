@@ -5,12 +5,16 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.application.auth.PasswordHasher
 import ru.ifmo.se.api.application.common.EmailService
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.auth.RefreshTokenRepository
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.organization.CompanyId
 import ru.ifmo.se.api.domain.organization.CompanyRepository
 import ru.ifmo.se.api.domain.organization.TeamId
+import ru.ifmo.se.api.domain.organization.TeamMemberAddedEvent
+import ru.ifmo.se.api.domain.organization.TeamMemberRemovedEvent
+import ru.ifmo.se.api.domain.organization.TeamMemberTransferredEvent
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.InvalidCurrentPasswordException
 import ru.ifmo.se.api.domain.person.Person
@@ -33,6 +37,7 @@ class PersonService(
     private val passwordHasher: PasswordHasher,
     private val emailService: EmailService,
     private val personPolicy: PersonPolicy,
+    private val eventBus: EventBus,
 ) {
     private val random = SecureRandom()
     private val passwordChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*"
@@ -88,6 +93,20 @@ class PersonService(
             )
 
         val saved = personRepository.save(newPerson)
+        saved.teamId?.let { assignedTeamId ->
+            teamRepository.findById(assignedTeamId)?.let { team ->
+                eventBus.publish(
+                    TeamMemberAddedEvent(
+                        teamId = team.id,
+                        teamName = team.name,
+                        teamleadId = team.teamleadId,
+                        memberId = saved.id,
+                        isHire = false,
+                        actorId = caller.id,
+                    ),
+                )
+            }
+        }
         emailService.sendTemporaryPassword(saved.email, temporaryPassword)
         return saved
     }
@@ -196,7 +215,10 @@ class PersonService(
                 teamId = teamId,
             )
 
-        return personRepository.save(updated)
+        val previousTeamId = target.teamId
+        val saved = personRepository.save(updated)
+        publishTeamChange(previousTeamId, saved.teamId, saved.id, caller.id)
+        return saved
     }
 
     private fun resolvePlacement(
@@ -313,8 +335,64 @@ class PersonService(
                 teamId = null,
             )
 
+        val previousTeamId = target.teamId
         personRepository.save(dismissed)
+        publishTeamChange(previousTeamId, null, target.id, caller.id)
         refreshTokenRepository.revokeAllByPersonId(target.id)
+    }
+
+    private fun publishTeamChange(
+        previousTeamId: TeamId?,
+        newTeamId: TeamId?,
+        memberId: PersonId,
+        actorId: PersonId,
+    ) {
+        if (previousTeamId == newTeamId) return
+
+        val oldTeam = previousTeamId?.let(teamRepository::findById)
+        val newTeam = newTeamId?.let(teamRepository::findById)
+
+        when {
+            oldTeam != null && newTeam != null -> {
+                eventBus.publish(
+                    TeamMemberTransferredEvent(
+                        fromTeamId = oldTeam.id,
+                        fromTeamName = oldTeam.name,
+                        fromTeamleadId = oldTeam.teamleadId,
+                        toTeamId = newTeam.id,
+                        toTeamName = newTeam.name,
+                        toTeamleadId = newTeam.teamleadId,
+                        memberId = memberId,
+                        actorId = actorId,
+                    ),
+                )
+            }
+
+            newTeam != null -> {
+                eventBus.publish(
+                    TeamMemberAddedEvent(
+                        teamId = newTeam.id,
+                        teamName = newTeam.name,
+                        teamleadId = newTeam.teamleadId,
+                        memberId = memberId,
+                        isHire = false,
+                        actorId = actorId,
+                    ),
+                )
+            }
+
+            oldTeam != null -> {
+                eventBus.publish(
+                    TeamMemberRemovedEvent(
+                        teamId = oldTeam.id,
+                        teamName = oldTeam.name,
+                        teamleadId = oldTeam.teamleadId,
+                        memberId = memberId,
+                        actorId = actorId,
+                    ),
+                )
+            }
+        }
     }
 
     private fun generateTemporaryPassword(): String =

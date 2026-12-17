@@ -3,6 +3,7 @@ package ru.ifmo.se.api.application.interview
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.application.common.EmailService
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.common.map
@@ -13,6 +14,7 @@ import ru.ifmo.se.api.domain.interview.InterviewFilter
 import ru.ifmo.se.api.domain.interview.InterviewId
 import ru.ifmo.se.api.domain.interview.InterviewNotFoundException
 import ru.ifmo.se.api.domain.interview.InterviewRepository
+import ru.ifmo.se.api.domain.interview.InterviewScheduledEvent
 import ru.ifmo.se.api.domain.interview.InterviewStatus
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
@@ -24,6 +26,7 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationId
 import ru.ifmo.se.api.domain.recruitment.ApplicationNotFoundException
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatusChangedEvent
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
@@ -40,6 +43,7 @@ class InterviewService(
     private val personRepository: PersonRepository,
     private val interviewPolicy: InterviewPolicy,
     private val emailService: EmailService,
+    private val eventBus: EventBus,
 ) {
     @WriteDataAccess
     @Transactional
@@ -75,6 +79,7 @@ class InterviewService(
             throw InterviewBadRequestException("The application has not passed the screening or is already finalized.")
         }
 
+        val previousStatus = application.status
         interviewRepository.scheduleInterview(
             applicationId = command.applicationId,
             scheduledStart = command.scheduledStart,
@@ -87,6 +92,33 @@ class InterviewService(
                 vacancyId = application.vacancyId,
                 scheduledStart = command.scheduledStart,
             ) ?: throw InterviewNotFoundException("Failed to retrieve the scheduled interview.")
+
+        eventBus.publish(
+            InterviewScheduledEvent(
+                interviewId = interview.id,
+                applicationId = application.id,
+                candidateId = application.candidateId,
+                teamleadId = interview.teamleadId,
+                vacancyId = application.vacancyId,
+                vacancyTitle = vacancy.title,
+                scheduledStart = interview.scheduledStart,
+                scheduledEnd = interview.scheduledEnd,
+                actorId = currentPerson.id,
+            ),
+        )
+        if (previousStatus != ApplicationStatus.INTERVIEW) {
+            eventBus.publish(
+                ApplicationStatusChangedEvent(
+                    applicationId = application.id,
+                    candidateId = application.candidateId,
+                    vacancyId = application.vacancyId,
+                    vacancyTitle = vacancy.title,
+                    oldStatus = previousStatus,
+                    newStatus = ApplicationStatus.INTERVIEW,
+                    actorId = currentPerson.id,
+                ),
+            )
+        }
 
         val candidate =
             personRepository.findById(application.candidateId)
