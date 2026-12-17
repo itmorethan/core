@@ -4,4 +4,6 @@ interface RunnerServerRepository {
     fun findById(id: RunnerServerId): RunnerServer?
 
     fun findAll(): List<RunnerServer>
+
+    fun delete(id: RunnerServerId)
 }

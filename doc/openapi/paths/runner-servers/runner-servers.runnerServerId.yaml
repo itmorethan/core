@@ -1,0 +1,37 @@
+parameters:
+  - $ref: "../../openapi.yaml#/components/parameters/RunnerServerId"
+get:
+  tags: [ Runner Servers ]
+  operationId: getRunnerServer
+  summary: Get a runner server
+  security:
+    - CookieAuth: [ ADMIN ]
+  responses:
+    '200':
+      description: The runner server record.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/RunnerServer"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+delete:
+  tags: [ Runner Servers ]
+  operationId: deleteRunnerServer
+  summary: Delete a runner server
+  description: Deletes a stale or decommissioned runner server record. Existing submission responses keep their verdicts with `runner_server_id` set to null.
+  security:
+    - CookieAuth: [ ADMIN ]
+  responses:
+    '204':
+      description: The runner server was deleted.
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
