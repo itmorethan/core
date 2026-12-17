@@ -4,8 +4,9 @@ import ru.ifmo.se.api.domain.analytics.ActivityMetrics
 import java.time.LocalDate
 
 interface GitHubActivityProvider {
-    fun fetchDailyActivity(
+    fun fetchDailyActivityRange(
         githubUsername: String,
-        date: LocalDate,
-    ): ActivityMetrics
+        from: LocalDate,
+        to: LocalDate,
+    ): Map<LocalDate, ActivityMetrics>
 }
