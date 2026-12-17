@@ -10,3 +10,12 @@ class AnalyticsBadRequestException(
 class AnalyticsNotFoundException(
     message: String = "Resource not found.",
 ) : DomainNotFoundException(message)
+
+class GitHubActivityUnavailableException(
+    message: String,
+    cause: Throwable? = null,
+) : RuntimeException(message, cause)
+
+class GitHubUserNotFoundException(
+    username: String,
+) : RuntimeException("GitHub user '$username' not found.")

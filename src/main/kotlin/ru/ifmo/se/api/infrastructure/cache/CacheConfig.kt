@@ -37,6 +37,7 @@ class CacheConfig(
             .builder(connectionFactory)
             .cacheDefaults(defaultConfig)
             .withInitialCacheConfigurations(cacheConfigurations)
+            .transactionAware()
             .build()
     }
 
