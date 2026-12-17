@@ -4,6 +4,7 @@ import ru.ifmo.se.api.domain.vacancy.WorkFormat
 import java.util.UUID
 
 data class CreateFormCommand(
+    val name: String? = null,
     val university: String? = null,
     val motivation: String? = null,
     val petProjects: String? = null,
@@ -13,6 +14,7 @@ data class CreateFormCommand(
 )
 
 data class UpdateFormCommand(
+    val name: String? = null,
     val university: String? = null,
     val motivation: String? = null,
     val petProjects: String? = null,

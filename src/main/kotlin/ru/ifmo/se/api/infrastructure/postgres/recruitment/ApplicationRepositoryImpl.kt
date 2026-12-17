@@ -51,6 +51,27 @@ class ApplicationRepositoryImpl(
 
     override fun findAllByFormId(formId: FormId): List<Application> = repo.findAllByFormId(formId.value).map(mapper::toDomain)
 
+    override fun countActiveByResumeIds(resumeIds: Collection<ResumeId>): Map<ResumeId, Int> {
+        if (resumeIds.isEmpty()) return emptyMap()
+        return repo
+            .countByResumeIds(resumeIds.map { it.value }, ACTIVE_STATUSES)
+            .associate { ResumeId(it.documentId) to it.applicationCount.toInt() }
+    }
+
+    override fun countActiveByFormIds(formIds: Collection<FormId>): Map<FormId, Int> {
+        if (formIds.isEmpty()) return emptyMap()
+        return repo
+            .countByFormIds(formIds.map { it.value }, ACTIVE_STATUSES)
+            .associate { FormId(it.documentId) to it.applicationCount.toInt() }
+    }
+
+    override fun findLockedFormIds(formIds: Collection<FormId>): Set<FormId> {
+        if (formIds.isEmpty()) return emptySet()
+        return repo
+            .countByFormIds(formIds.map { it.value }, LOCKING_STATUSES)
+            .mapTo(mutableSetOf()) { FormId(it.documentId) }
+    }
+
     override fun findAll(
         filter: ApplicationFilter,
         pageQuery: PageQuery,
@@ -156,4 +177,9 @@ class ApplicationRepositoryImpl(
                 score = it.score,
             )
         }
+
+    private companion object {
+        private val ACTIVE_STATUSES = ApplicationStatus.entries.filter { it.isActive }
+        private val LOCKING_STATUSES = ApplicationStatus.entries.filter { it.locksDocuments }
+    }
 }

@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param
 import java.util.UUID
 
 interface JpaFormRepository : JpaRepository<FormEntity, UUID> {
-    fun findAllByCandidateId(
+    fun findAllByCandidateIdAndArchivedAtIsNull(
         candidateId: UUID,
         pageable: Pageable,
     ): Page<FormEntity>

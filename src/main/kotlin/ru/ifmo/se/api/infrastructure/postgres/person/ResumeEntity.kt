@@ -5,6 +5,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
 import ru.ifmo.se.api.infrastructure.postgres.common.BasicEntity
+import java.time.Instant
 import java.util.UUID
 
 @Entity
@@ -17,4 +18,6 @@ class ResumeEntity(
     var candidateId: UUID,
     var s3key: String,
     var filename: String,
+    var createdAt: Instant,
+    var archivedAt: Instant?,
 ) : BasicEntity()

@@ -9,7 +9,7 @@ import ru.ifmo.se.api.domain.person.Resume
 import ru.ifmo.se.api.domain.person.ResumeId
 import ru.ifmo.se.api.domain.person.ResumeRepository
 import ru.ifmo.se.api.domain.storage.FileDeletionOutboxRepository
-import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
+import ru.ifmo.se.api.infrastructure.postgres.common.newestFirst
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 
 @Repository
@@ -18,10 +18,13 @@ class ResumeRepositoryImpl(
     private val mapper: ResumeEntityMapper,
     private val outboxRepository: FileDeletionOutboxRepository,
 ) : ResumeRepository {
-    override fun findAllByCandidateId(
+    override fun findActiveByCandidateId(
         candidateId: PersonId,
         pageQuery: PageQuery,
-    ): PageResult<Resume> = repo.findAllByCandidateId(candidateId.value, pageQuery.toPageRequest()).toPageResult(mapper::toDomain)
+    ): PageResult<Resume> =
+        repo
+            .findAllByCandidateIdAndArchivedAtIsNull(candidateId.value, pageQuery.newestFirst())
+            .toPageResult(mapper::toDomain)
 
     override fun findById(id: ResumeId): Resume? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
 

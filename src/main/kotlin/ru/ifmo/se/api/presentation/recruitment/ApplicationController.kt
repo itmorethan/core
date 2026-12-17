@@ -60,6 +60,7 @@ class ApplicationController(
         val inlineFormCommand =
             request.form?.let {
                 CreateFormCommand(
+                    name = it.name,
                     university = it.university,
                     motivation = it.motivation,
                     petProjects = it.petProjects,

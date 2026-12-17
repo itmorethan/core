@@ -35,6 +35,7 @@ import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
+import java.time.Instant
 
 @Service
 class ApplicationService(
@@ -82,12 +83,17 @@ class ApplicationService(
                         Form(
                             id = FormId.generate(),
                             candidateId = currentPerson.id,
+                            name =
+                                command.inlineForm.name
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() },
                             university = command.inlineForm.university,
                             motivation = command.inlineForm.motivation,
                             petProjects = command.inlineForm.petProjects,
                             jobExp = command.inlineForm.jobExp,
                             workFormat = command.inlineForm.workFormat,
                             skillIds = command.inlineForm.skillIds,
+                            createdAt = Instant.now(),
                         )
                     formRepository.save(newForm).id
                 }

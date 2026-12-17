@@ -15,3 +15,7 @@ class ResumeBadRequestException(
 class ResumeLockedException(
     message: String = "Resume cannot be updated because it is linked to an application under review.",
 ) : DomainConflictException(message)
+
+class ResumeInUseException(
+    message: String = "Resume cannot be deleted because it is attached to an active application.",
+) : DomainConflictException(message)

@@ -32,5 +32,6 @@
     <include file="db/changelog/changesets/25-contest-company.sql"/>
     <include file="db/changelog/changesets/26-file-deletion-outbox.sql"/>
     <include file="db/changelog/changesets/27-vacancy-summary-experience-salary-range.sql"/>
+    <include file="db/changelog/changesets/28-resume-form-created-at-name-archive.sql"/>
 
 </databaseChangeLog>

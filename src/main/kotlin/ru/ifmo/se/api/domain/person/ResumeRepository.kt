@@ -4,7 +4,7 @@ import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 
 interface ResumeRepository {
-    fun findAllByCandidateId(
+    fun findActiveByCandidateId(
         candidateId: PersonId,
         pageQuery: PageQuery,
     ): PageResult<Resume>

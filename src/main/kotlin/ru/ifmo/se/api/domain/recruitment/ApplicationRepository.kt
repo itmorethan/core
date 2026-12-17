@@ -21,6 +21,12 @@ interface ApplicationRepository {
 
     fun findAllByFormId(formId: FormId): List<Application>
 
+    fun countActiveByResumeIds(resumeIds: Collection<ResumeId>): Map<ResumeId, Int>
+
+    fun countActiveByFormIds(formIds: Collection<FormId>): Map<FormId, Int>
+
+    fun findLockedFormIds(formIds: Collection<FormId>): Set<FormId>
+
     fun findAll(
         filter: ApplicationFilter,
         pageQuery: PageQuery,
