@@ -3,6 +3,7 @@ package ru.ifmo.se.api.application.vacancy
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.application.common.EmailService
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.organization.CompanyNotFoundException
@@ -15,14 +16,18 @@ import ru.ifmo.se.api.domain.person.SkillId
 import ru.ifmo.se.api.domain.person.SkillRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatusChangedEvent
 import ru.ifmo.se.api.domain.vacancy.Vacancy
 import ru.ifmo.se.api.domain.vacancy.VacancyBadRequestException
+import ru.ifmo.se.api.domain.vacancy.VacancyCreatedEvent
 import ru.ifmo.se.api.domain.vacancy.VacancyFilter
 import ru.ifmo.se.api.domain.vacancy.VacancyId
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
+import ru.ifmo.se.api.domain.vacancy.VacancyStatusChangedEvent
 import ru.ifmo.se.api.domain.vacancy.VacancySummary
+import ru.ifmo.se.api.domain.vacancy.VacancyUpdatedEvent
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
 import java.time.Instant
@@ -37,6 +42,7 @@ class VacancyService(
     private val personRepository: PersonRepository,
     private val emailService: EmailService,
     private val vacancyPolicy: VacancyPolicy,
+    private val eventBus: EventBus,
 ) {
     @ReadOnlyDataAccess
     fun listVacancies(
@@ -94,6 +100,15 @@ class VacancyService(
             )
 
         val saved = vacancyRepository.save(vacancy)
+        eventBus.publish(
+            VacancyCreatedEvent(
+                vacancyId = saved.id,
+                vacancyTitle = saved.title,
+                companyId = team.companyId,
+                teamId = team.id,
+                actorId = caller.id,
+            ),
+        )
         val skills = skillRepository.findAllById(command.skillIds)
         return VacancyDetails(vacancy = saved, team = team, company = company, skills = skills)
     }
@@ -127,6 +142,15 @@ class VacancyService(
             )
 
         val saved = vacancyRepository.save(updated)
+        eventBus.publish(
+            VacancyUpdatedEvent(
+                vacancyId = saved.id,
+                vacancyTitle = saved.title,
+                companyId = team.companyId,
+                teamId = team.id,
+                actorId = caller.id,
+            ),
+        )
         return assembleDetails(saved)
     }
 
@@ -158,12 +182,34 @@ class VacancyService(
         return when (command.status) {
             VacancyStatus.OPEN -> {
                 val saved = vacancyRepository.save(existing.copy(status = VacancyStatus.OPEN))
+                eventBus.publish(
+                    VacancyStatusChangedEvent(
+                        vacancyId = saved.id,
+                        vacancyTitle = saved.title,
+                        companyId = team.companyId,
+                        teamId = team.id,
+                        oldStatus = existing.status,
+                        newStatus = VacancyStatus.OPEN,
+                        actorId = caller.id,
+                    ),
+                )
                 VacancyStatusResultDto(details = assembleDetails(saved), rejectedApplicationIds = emptyList())
             }
 
             VacancyStatus.CLOSED -> {
                 val now = Instant.now()
                 val saved = vacancyRepository.save(existing.copy(status = VacancyStatus.CLOSED, closedAt = now))
+                eventBus.publish(
+                    VacancyStatusChangedEvent(
+                        vacancyId = saved.id,
+                        vacancyTitle = saved.title,
+                        companyId = team.companyId,
+                        teamId = team.id,
+                        oldStatus = existing.status,
+                        newStatus = VacancyStatus.CLOSED,
+                        actorId = caller.id,
+                    ),
+                )
                 val applications = applicationRepository.findAllByVacancyId(id)
                 val appsToReject =
                     applications.filter {
@@ -173,6 +219,17 @@ class VacancyService(
                 if (appsToReject.isNotEmpty()) {
                     appsToReject.forEach { app ->
                         applicationRepository.save(app.copy(status = ApplicationStatus.REJECTED))
+                        eventBus.publish(
+                            ApplicationStatusChangedEvent(
+                                applicationId = app.id,
+                                candidateId = app.candidateId,
+                                vacancyId = existing.id,
+                                vacancyTitle = existing.title,
+                                oldStatus = app.status,
+                                newStatus = ApplicationStatus.REJECTED,
+                                actorId = caller.id,
+                            ),
+                        )
                     }
                     val candidatesById =
                         personRepository.findAllById(appsToReject.map { it.candidateId }).associateBy { it.id }

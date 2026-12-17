@@ -1,0 +1,33 @@
+type: object
+required:
+  - id
+  - type
+  - title
+  - message
+  - link
+  - isRead
+  - createdAt
+properties:
+  id:
+    type: string
+    format: uuid
+    description: Identifier of the notification.
+  type:
+    $ref: "../../openapi.yaml#/components/schemas/NotificationType"
+  title:
+    type: string
+    description: Short notification title.
+  message:
+    type: string
+    description: Notification message text.
+  link:
+    type: string
+    description: Target frontend path for the notification.
+    example: /applications/0195b8f0-1234-7000-8000-000000000001
+  isRead:
+    type: boolean
+    description: Whether the notification has been read.
+  createdAt:
+    type: string
+    format: date-time
+    description: Timestamp when the notification was created.

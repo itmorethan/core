@@ -44,6 +44,11 @@ tags:
     description: User accounts and profiles.
     parent: Accounts
     kind: nav
+  - name: Notifications
+    summary: Notifications
+    description: User notifications and real-time SSE stream.
+    parent: Accounts
+    kind: nav
 
   - name: Organization
     summary: Organization
@@ -157,6 +162,21 @@ paths:
 
   /api/persons/{personId}/dismiss:
     $ref: "./paths/persons/persons.personId.dismiss.yaml"
+
+  /api/notifications:
+    $ref: "./paths/notifications/notifications.yaml"
+
+  /api/notifications/stream:
+    $ref: "./paths/notifications/notifications.stream.yaml"
+
+  /api/notifications/unread-count:
+    $ref: "./paths/notifications/notifications.unread-count.yaml"
+
+  /api/notifications/{notificationId}/read:
+    $ref: "./paths/notifications/notifications.notificationId.read.yaml"
+
+  /api/notifications/read-all:
+    $ref: "./paths/notifications/notifications.read-all.yaml"
 
   /api/companies:
     $ref: "./paths/companies/companies.yaml"
@@ -361,6 +381,9 @@ components:
 
     PersonId:
       $ref: "./parameters/PersonId.yaml"
+
+    NotificationId:
+      $ref: "./parameters/NotificationId.yaml"
 
     CompanyId:
       $ref: "./parameters/CompanyId.yaml"
@@ -644,11 +667,23 @@ components:
     VacancyStatusResult:
       $ref: "./schemas/response/VacancyStatusResult.yaml"
 
+    NotificationType:
+      $ref: "./schemas/domain/NotificationType.yaml"
+
+    Notification:
+      $ref: "./schemas/response/Notification.yaml"
+
+    UnreadCount:
+      $ref: "./schemas/response/UnreadCount.yaml"
+
     PageMetadata:
       $ref: "./schemas/page/PageMetadata.yaml"
 
     PersonPage:
       $ref: "./schemas/page/PersonPage.yaml"
+
+    NotificationPage:
+      $ref: "./schemas/page/NotificationPage.yaml"
 
     CompanyPage:
       $ref: "./schemas/page/CompanyPage.yaml"

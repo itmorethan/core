@@ -2,7 +2,9 @@ package ru.ifmo.se.api.application.vacancy
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.contest.Contest
+import ru.ifmo.se.api.domain.contest.ContestAssignedEvent
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.contest.ContestNotFoundException
 import ru.ifmo.se.api.domain.contest.ContestRepository
@@ -24,6 +26,7 @@ class VacancyContestService(
     private val teamRepository: TeamRepository,
     private val applicationRepository: ApplicationRepository,
     private val vacancyContestPolicy: VacancyContestPolicy,
+    private val eventBus: EventBus,
 ) {
     @ReadOnlyDataAccess
     fun listVacancyContests(
@@ -60,7 +63,18 @@ class VacancyContestService(
         applications
             .filter { it.status.hasContestAccess }
             .forEach { app ->
-                contestRepository.addParticipant(contestId, app.candidateId)
+                if (!contestRepository.isParticipant(contestId, app.candidateId)) {
+                    contestRepository.addParticipant(contestId, app.candidateId)
+                    eventBus.publish(
+                        ContestAssignedEvent(
+                            contestId = contest.id,
+                            contestName = contest.name,
+                            candidateId = app.candidateId,
+                            vacancyId = vacancyId,
+                            actorId = caller.id,
+                        ),
+                    )
+                }
             }
     }
 

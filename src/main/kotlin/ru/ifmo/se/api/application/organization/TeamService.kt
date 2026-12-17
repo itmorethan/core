@@ -2,6 +2,7 @@ package ru.ifmo.se.api.application.organization
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.common.map
@@ -12,6 +13,7 @@ import ru.ifmo.se.api.domain.organization.Team
 import ru.ifmo.se.api.domain.organization.TeamBadRequestException
 import ru.ifmo.se.api.domain.organization.TeamFilter
 import ru.ifmo.se.api.domain.organization.TeamId
+import ru.ifmo.se.api.domain.organization.TeamMemberRemovedEvent
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
@@ -27,6 +29,7 @@ class TeamService(
     private val companyRepository: CompanyRepository,
     private val personRepository: PersonRepository,
     private val teamPolicy: TeamPolicy,
+    private val eventBus: EventBus,
 ) {
     @ReadOnlyDataAccess
     fun listTeams(
@@ -149,6 +152,17 @@ class TeamService(
 
         personRepository.findAllByTeamId(id).forEach { member ->
             personRepository.save(member.copy(teamId = null))
+            if (member.id != team.teamleadId) {
+                eventBus.publish(
+                    TeamMemberRemovedEvent(
+                        teamId = team.id,
+                        teamName = team.name,
+                        teamleadId = team.teamleadId,
+                        memberId = member.id,
+                        actorId = caller.id,
+                    ),
+                )
+            }
         }
 
         personRepository.findById(team.teamleadId)?.let { teamlead ->

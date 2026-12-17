@@ -1,0 +1,10 @@
+post:
+  tags: [ Notifications ]
+  operationId: markAllNotificationsAsRead
+  summary: Mark all notifications as read
+  description: Marks all unread notifications of the current user as read.
+  responses:
+    '204':
+      description: All notifications marked as read.
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
