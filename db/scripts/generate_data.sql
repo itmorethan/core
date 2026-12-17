@@ -15,6 +15,9 @@ BEGIN;
 
 SELECT setseed(0.69);
 
+-- Числовой суффикс email: идентификаторы - UUID, а адрес должен быть коротким и уникальным
+CREATE TEMP SEQUENCE gen_person_num;
+
 CREATE TEMP TABLE gen_params ON COMMIT DROP AS
 SELECT
     200    AS companies,
@@ -87,10 +90,10 @@ FROM (
      ) t
 $$;
 
-CREATE OR REPLACE FUNCTION pg_temp.make_email(full_name TEXT, id BIGINT, domain TEXT) RETURNS TEXT
+CREATE OR REPLACE FUNCTION pg_temp.make_email(full_name TEXT, num BIGINT, domain TEXT) RETURNS TEXT
     LANGUAGE sql IMMUTABLE AS $$
 SELECT pg_temp.translit(split_part(full_name, ' ', 1)) || '.'
-           || pg_temp.translit(split_part(full_name, ' ', 2)) || '.' || id || '@' || domain
+           || pg_temp.translit(split_part(full_name, ' ', 2)) || '.' || num || '@' || domain
 $$;
 
 CREATE OR REPLACE FUNCTION pg_temp.fake_bcrypt() RETURNS TEXT
@@ -183,7 +186,8 @@ FROM company;
 -- Тимлиды распределены неравномерно: в первых компаниях команд больше
 WITH s AS MATERIALIZED (
     SELECT
-        nextval('person_person_id_seq') AS person_id,
+        uuid_generate_v7() AS person_id,
+        nextval('gen_person_num') AS num,
         pg_temp.random_name() AS name,
         r.role,
         CASE
@@ -204,15 +208,15 @@ WITH s AS MATERIALIZED (
         ) r(role, cnt)
              CROSS JOIN LATERAL generate_series(1, r.cnt)
 )
-INSERT INTO person (person_id, name, email, password_hash, role, company_id, github_id)
+INSERT INTO person (person_id, name, email, password_hash, role, company_id, github_username)
 SELECT
     s.person_id,
     s.name,
-    pg_temp.make_email(s.name, s.person_id, COALESCE(c.domain, s.public_domain)),
+    pg_temp.make_email(s.name, s.num, COALESCE(c.domain, s.public_domain)),
     pg_temp.fake_bcrypt(),
     s.role,
     c.company_id,
-    CASE WHEN s.role = 'TEAM_LEAD' OR (s.role = 'CANDIDATE' AND random() < 0.7) THEN 1000000 + s.person_id END
+    CASE WHEN s.role = 'TEAM_LEAD' OR (s.role = 'CANDIDATE' AND random() < 0.7) THEN pg_temp.translit(s.name) || '-' || s.num END
 FROM s
          LEFT JOIN gen_company c ON c.n = s.company_n;
 
@@ -248,21 +252,22 @@ FROM team t
 
 WITH s AS MATERIALIZED (
     SELECT
-        nextval('person_person_id_seq') AS person_id,
+        uuid_generate_v7() AS person_id,
+        nextval('gen_person_num') AS num,
         pg_temp.random_name() AS name,
         1 + floor(random() * (SELECT count(*) FROM gen_team))::int AS team_n
     FROM generate_series(1, (SELECT developers FROM gen_params))
 )
-INSERT INTO person (person_id, name, email, password_hash, role, company_id, team_id, github_id)
+-- github_username не заполняется: ежедневная генерация отчетов запрашивает GitHub по каждому разработчику
+INSERT INTO person (person_id, name, email, password_hash, role, company_id, team_id)
 SELECT
     s.person_id,
     s.name,
-    pg_temp.make_email(s.name, s.person_id, t.domain),
+    pg_temp.make_email(s.name, s.num, t.domain),
     pg_temp.fake_bcrypt(),
     'DEVELOPER',
     t.company_id,
-    t.team_id,
-    1000000 + s.person_id
+    t.team_id
 FROM s
          JOIN gen_team t ON t.n = s.team_n;
 
@@ -271,12 +276,12 @@ SELECT row_number() OVER (ORDER BY person_id) AS n, person_id
 FROM person
 WHERE role IN ('TEAM_LEAD', 'DEVELOPER');
 
--- Пул HR по компаниям; company_id = 0 - общий пул на случай компании без HR
+-- Пул HR по компаниям; нулевой UUID - общий пул на случай компании без HR
 CREATE TEMP TABLE gen_hr ON COMMIT DROP AS
 SELECT company_id, row_number() OVER (PARTITION BY company_id ORDER BY person_id) AS n, person_id
 FROM person WHERE role = 'HR'
 UNION ALL
-SELECT 0, row_number() OVER (ORDER BY person_id), person_id
+SELECT '00000000-0000-0000-0000-000000000000'::uuid, row_number() OVER (ORDER BY person_id), person_id
 FROM person WHERE role = 'HR';
 
 CREATE TEMP TABLE gen_hr_size ON COMMIT DROP AS
@@ -291,7 +296,7 @@ SELECT company_id, count(*) AS cnt FROM gen_hr GROUP BY company_id;
 WITH src AS MATERIALIZED (
     SELECT person_id, 20 AS periods FROM person WHERE role IN ('TEAM_LEAD', 'DEVELOPER')
     UNION ALL
-    SELECT person_id, floor(random() * 4)::int FROM person WHERE role = 'CANDIDATE' AND github_id IS NOT NULL
+    SELECT person_id, floor(random() * 4)::int FROM person WHERE role = 'CANDIDATE' AND github_username IS NOT NULL
 ), r AS MATERIALIZED (
     SELECT src.person_id, w.w, floor(random() * 12)::int AS opened
     FROM src
@@ -332,14 +337,26 @@ SELECT row_number() OVER (ORDER BY skill_id) AS n, skill_id FROM skill;
 CREATE TEMP TABLE gen_vacancy ON COMMIT DROP AS
 WITH s AS MATERIALIZED (
     SELECT
-        nextval('vacancy_vacancy_id_seq') AS vacancy_id,
+        uuid_generate_v7() AS vacancy_id,
         1 + floor(random() * (SELECT count(*) FROM gen_role))::int AS role_n,
         1 + floor(random() * (SELECT count(*) FROM gen_team))::int AS team_n,
         pg_temp.pick(ARRAY['Junior', 'Middle', 'Middle', 'Middle+', 'Senior', 'Senior', 'Lead']) AS grade,
         NOW() - random() * INTERVAL '730 days' AS created_at,
         random() AS r_status,
         random() AS r_close,
-        floor(random() * 4)::int AS extra_skills
+        floor(random() * 4)::int AS extra_skills,
+        random() AS r_salary,
+        random() AS r_experience,
+        pg_temp.pick(ARRAY[
+            'Вы будете проектировать и развивать сервисы с высокой нагрузкой.',
+            'Предстоит участвовать в проектировании архитектуры и код-ревью.',
+            'Основная задача - развитие ключевого продукта команды и сокращение технического долга.',
+            'Работа включает оптимизацию производительности и повышение отказоустойчивости.',
+            'Нужно будет автоматизировать процессы разработки, тестирования и выкладки.',
+            'Вы будете работать в связке с аналитиками, дизайнерами и продуктовыми менеджерами.',
+            'Предстоит запуск нового направления с нуля.',
+            'Ждем опыта работы с распределенными системами и умения писать поддерживаемый код.'
+            ]) AS focus
     FROM generate_series(1, (SELECT vacancies FROM gen_params))
 ), c AS (
     SELECT s.*,
@@ -363,19 +380,12 @@ SELECT
     t.team_id,
     t.company_id,
     d.grade || ' ' || r.title AS title,
+    -- Короткое описание для списка вакансий повторяет главную задачу из полного описания
+    d.focus AS summary,
     format('Команда «%s» ищет специалиста на позицию %s. %s %s',
            t.name,
            d.grade || ' ' || r.title,
-           pg_temp.pick(ARRAY[
-               'Вы будете проектировать и развивать сервисы с высокой нагрузкой.',
-               'Предстоит участвовать в проектировании архитектуры и код-ревью.',
-               'Основная задача - развитие ключевого продукта команды и сокращение технического долга.',
-               'Работа включает оптимизацию производительности и повышение отказоустойчивости.',
-               'Нужно будет автоматизировать процессы разработки, тестирования и выкладки.',
-               'Вы будете работать в связке с аналитиками, дизайнерами и продуктовыми менеджерами.',
-               'Предстоит запуск нового направления с нуля.',
-               'Ждем опыта работы с распределенными системами и умения писать поддерживаемый код.'
-               ]),
+           d.focus,
            pg_temp.pick(ARRAY[
                'Предлагаем ДМС, гибкий график и компенсацию обучения.',
                'Есть возможность удаленной работы и релокации.',
@@ -400,6 +410,24 @@ SELECT
                         ELSE 380000
                         END * (0.75 + 0.6 * random()) / 5000) * 5000
         END)::int AS salary,
+    d.r_salary,
+    -- Требуемый опыт в годах следует из грейда: вилка или одна граница, у части вакансий он не указан
+    CASE
+        WHEN d.r_experience < 0.1 THEN NULL
+        WHEN d.grade = 'Junior' THEN CASE WHEN d.r_experience < 0.8 THEN 0 END
+        WHEN d.grade = 'Middle' THEN CASE WHEN d.r_experience < 0.7 THEN 1 ELSE 2 END
+        WHEN d.grade = 'Middle+' THEN CASE WHEN d.r_experience < 0.7 THEN 2 ELSE 3 END
+        WHEN d.grade = 'Senior' THEN CASE WHEN d.r_experience < 0.7 THEN 3 ELSE 5 END
+        ELSE CASE WHEN d.r_experience < 0.5 THEN 5 ELSE 6 END
+        END AS experience_from,
+    CASE
+        WHEN d.r_experience < 0.1 THEN NULL
+        WHEN d.grade = 'Junior' THEN CASE WHEN d.r_experience < 0.4 THEN 0 ELSE 1 END
+        WHEN d.grade = 'Middle' THEN CASE WHEN d.r_experience < 0.7 THEN 3 END
+        WHEN d.grade = 'Middle+' THEN CASE WHEN d.r_experience < 0.7 THEN 4 END
+        WHEN d.grade = 'Senior' THEN CASE WHEN d.r_experience < 0.7 THEN 6 END
+        ELSE CASE WHEN d.r_experience >= 0.5 THEN 10 END
+        END AS experience_to,
     d.created_at,
     CASE WHEN d.closed_at IS NOT NULL AND NOW() - d.closed_at >= INTERVAL '6 months' THEN 'ARCHIVE' ELSE d.planned_status END AS final_status,
     d.closed_at
@@ -428,10 +456,18 @@ WITH role_skills AS (
     GROUP BY vacancy_id
 )
 -- Пока все вакансии, кроме черновиков, открыты: иначе триггер не даст создать отклики
-INSERT INTO vacancy (vacancy_id, title, description, team_id, city, status, salary, skill_ids, created_at, closed_at)
-SELECT v.vacancy_id, v.title, v.description, v.team_id, v.city,
+-- Зарплата: у 15% указан только потолок («до»), у 45% вилка, у остальных только нижняя граница («от»)
+INSERT INTO vacancy (vacancy_id, title, summary, description, team_id, city, status, salary_from, salary_to,
+                     experience_from, experience_to, skill_ids, created_at, closed_at)
+SELECT v.vacancy_id, v.title, v.summary, v.description, v.team_id, v.city,
        CASE WHEN v.final_status = 'DRAFT' THEN 'DRAFT' ELSE 'OPEN' END,
-       v.salary,
+       CASE WHEN v.r_salary >= 0.15 THEN v.salary END,
+       CASE
+           WHEN v.r_salary < 0.15 THEN (round(v.salary * 1.3 / 5000) * 5000)::int
+           WHEN v.r_salary < 0.6 THEN (round(v.salary * (1.15 + 0.8 * (v.r_salary - 0.15)) / 5000) * 5000)::int
+           END,
+       v.experience_from,
+       v.experience_to,
        COALESCE(s.skill_ids, '{}'),
        v.created_at, NULL
 FROM gen_vacancy v
@@ -447,8 +483,8 @@ CREATE TEMP TABLE gen_candidate ON COMMIT DROP AS
 SELECT
     p.person_id,
     p.name,
-    nextval('resume_resume_id_seq') AS resume_id,
-    nextval('form_form_id_seq') AS form_id,
+    uuid_generate_v7() AS resume_id,
+    uuid_generate_v7() AS form_id,
     1 + floor(random() * (SELECT count(*) FROM gen_role))::int AS role_n,
     LEAST(15, floor(-ln(1 - random()) * 3)::int) AS app_count,
     floor(random() * 5)::int AS extra_skills
@@ -456,10 +492,12 @@ FROM person p
 WHERE p.role = 'CANDIDATE'
   AND NOT EXISTS (SELECT 1 FROM application a WHERE a.candidate_id = p.person_id);
 
-INSERT INTO resume (resume_id, s3key, filename)
-SELECT resume_id, 'resumes/' || pg_temp.pick(ARRAY['2024', '2025', '2026']) || '/' || filename, filename
+INSERT INTO resume (resume_id, candidate_id, s3key, filename, created_at)
+SELECT resume_id, person_id, 'resumes/' || pg_temp.pick(ARRAY['2024', '2025', '2026']) || '/' || filename, filename,
+       now() - random() * INTERVAL '540 days'
 FROM (
          SELECT resume_id,
+                person_id,
                 replace(pg_temp.translit(name), '-', '_') || '_' || person_id || '_cv.'
                     || pg_temp.pick(ARRAY['pdf', 'pdf', 'pdf', 'docx']) AS filename
          FROM gen_candidate
@@ -485,9 +523,12 @@ WITH core AS (
     FROM all_form_skills
     GROUP BY form_id
 )
-INSERT INTO form (form_id, university, motivation, pet_projects, job_exp, work_format, skill_ids)
+INSERT INTO form (form_id, candidate_id, name, university, motivation, pet_projects, job_exp, work_format, skill_ids,
+                  created_at)
 SELECT
     c.form_id,
+    c.person_id,
+    CASE WHEN random() < 0.75 THEN r.title END,
     pg_temp.pick(ARRAY[
         'Университет ИТМО', 'Университет ИТМО', 'Университет ИТМО', 'СПбГУ', 'МГУ им. М. В. Ломоносова', 'МФТИ',
         'НИУ ВШЭ', 'МГТУ им. Баумана', 'СПбПУ Петра Великого', 'НГУ', 'УрФУ', 'КФУ', 'ТПУ', 'СПбГЭТУ «ЛЭТИ»',
@@ -527,8 +568,10 @@ SELECT
         '5 лет в высоконагруженных сервисах', '6 лет, участие в проектировании архитектуры', '2 года фриланса', NULL
         ]),
     pg_temp.pick(ARRAY['OFFICE', 'DISTANT', 'HYBRID', 'HYBRID', NULL]),
-    COALESCE(s.skill_ids, '{}')
+    COALESCE(s.skill_ids, '{}'),
+    now() - random() * INTERVAL '540 days'
 FROM gen_candidate c
+         JOIN gen_role r ON r.n = c.role_n
          LEFT JOIN agg_form_skills s ON s.form_id = c.form_id;
 
 -- Пул вакансий для откликов: role_n = 0 - все вакансии, иначе вакансии конкретной роли
@@ -642,7 +685,7 @@ SELECT
     pg_temp.score(r.base)
 FROM r
          LEFT JOIN gen_hr_size cs ON cs.company_id = r.company_id
-         JOIN gen_hr_size gs ON gs.company_id = COALESCE(cs.company_id, 0)
+         JOIN gen_hr_size gs ON gs.company_id = COALESCE(cs.company_id, '00000000-0000-0000-0000-000000000000'::uuid)
          JOIN gen_hr h ON h.company_id = gs.company_id AND h.n = 1 + floor(r.r_hr * gs.cnt)::int
 ON CONFLICT (application_id, hr_id) DO NOTHING;
 
@@ -667,7 +710,7 @@ WITH i AS MATERIALIZED (
         random() AS r_day,
         make_interval(hours => 10 + floor(random() * 9)::int, mins => pg_temp.pick(ARRAY[0, 30])) AS time_of_day,
         make_interval(mins => pg_temp.pick(ARRAY[30, 60, 60, 90])) AS duration,
-        random() AS r_video
+        random() < 0.8 AS has_video
     FROM gen_application a
              JOIN team t ON t.team_id = a.team_id
     WHERE a.reached_interview
@@ -679,17 +722,23 @@ WITH i AS MATERIALIZED (
                END + i.time_of_day AS scheduled_start
     FROM i
 )
-INSERT INTO interview (candidate_id, teamlead_id, vacancy_id, video_s3key, scheduled_start, scheduled_end, status)
+-- Завершенные и отмененные собеседования закрыты, как это делает миграция 22 для старых записей
+INSERT INTO interview (candidate_id, teamlead_id, vacancy_id, video_s3key, scheduled_start, scheduled_end, status,
+                       started_at, ended_at, final_code, recording_status)
 SELECT
     candidate_id,
     teamlead_id,
     vacancy_id,
-    CASE WHEN status = 'COMPLETED' AND r_video < 0.8 THEN
+    CASE WHEN status = 'COMPLETED' AND has_video THEN
              'videos/interviews/' || to_char(scheduled_start, 'YYYY') || '/interview_' || candidate_id || '_' || vacancy_id || '.mp4'
         END,
     scheduled_start,
     scheduled_start + duration,
-    status
+    status,
+    CASE WHEN status = 'COMPLETED' THEN scheduled_start END,
+    CASE WHEN status <> 'SCHEDULED' THEN scheduled_start + duration END,
+    CASE WHEN status <> 'SCHEDULED' THEN '' END,
+    CASE WHEN status = 'COMPLETED' AND has_video THEN 'AVAILABLE' ELSE 'NONE' END
 FROM s;
 
 WITH f AS MATERIALIZED (
@@ -745,22 +794,7 @@ WHERE r_feedback < 0.95;
 -- Задачи, тесты, языки, серверы проверки
 -- ---------------------------------------------------------------------
 
-INSERT INTO language (name, version, source_filename, compile_command, run_command) VALUES
-    ('Java', '17', 'Solution.java', '/usr/bin/javac -encoding UTF-8 Solution.java', '/usr/bin/java -Xss64m Solution'),
-    ('Kotlin', '1.9', 'Solution.kt', '/usr/bin/kotlinc Solution.kt -include-runtime -d solution.jar', '/usr/bin/java -jar solution.jar'),
-    ('Python', '3.11', 'solution.py', '/usr/bin/python3 -m py_compile solution.py', '/usr/bin/python3 solution.py'),
-    ('C++', '17', 'solution.cpp', '/usr/bin/g++ -O3 solution.cpp -o solution', './solution'),
-    ('Go', '1.22', 'solution.go', '/usr/bin/go build -o solution solution.go', './solution'),
-    ('C#', '12', 'solution.cs', '/usr/bin/dotnet build -c Release -o out', '/usr/bin/dotnet out/solution.dll'),
-    ('JavaScript', 'Node 20', 'solution.js', NULL, '/usr/bin/node solution.js'),
-    ('TypeScript', '5.4', 'solution.ts', '/usr/bin/tsc solution.ts', '/usr/bin/node solution.js'),
-    ('Rust', '1.79', 'solution.rs', '/usr/bin/rustc -O solution.rs -o solution', './solution'),
-    ('Swift', '5.10', 'solution.swift', '/usr/bin/swiftc -O solution.swift -o solution', './solution')
-ON CONFLICT (name, version) DO UPDATE SET
-    source_filename = EXCLUDED.source_filename,
-    compile_command = EXCLUDED.compile_command,
-    run_command = EXCLUDED.run_command;
-
+-- Языки берутся из миграций 21 и 23: лишние языки появились бы в интерфейсе, но не запустились бы в раннере
 CREATE TEMP TABLE gen_language ON COMMIT DROP AS
 SELECT
             row_number() OVER (ORDER BY language_id) AS n,
@@ -832,9 +866,10 @@ SELECT row_number() OVER (ORDER BY task_id) AS n, task_id FROM task;
 -- У половины вакансий есть свой контест в период жизни вакансии
 CREATE TEMP TABLE gen_contest ON COMMIT DROP AS
 SELECT
-    nextval('contest_contest_id_seq') AS contest_id,
+    uuid_generate_v7() AS contest_id,
     v.vacancy_id,
     t.company_id,
+    'Контест: ' || v.title AS name,
     date_trunc('hour', v.created_at + (COALESCE(v.closed_at, NOW() + INTERVAL '30 days') - v.created_at) * (0.1 + 0.4 * random())) AS base_time,
     make_interval(mins => pg_temp.pick(ARRAY[60, 90, 120, 120, 180, 180, 240, 300])) AS duration,
     pg_temp.pick(ARRAY[1, 1, 2, 3]) AS max_attempts,
@@ -844,7 +879,7 @@ FROM gen_vacancy v
 WHERE v.final_status <> 'DRAFT' AND random() < 0.6;
 
 INSERT INTO contest (contest_id, company_id, name, duration, max_attempts)
-SELECT contest_id, company_id, 'Contest #' || contest_id, duration, max_attempts FROM gen_contest;
+SELECT contest_id, company_id, name, duration, max_attempts FROM gen_contest;
 
 INSERT INTO vacancy_contest (vacancy_id, contest_id)
 SELECT vacancy_id, contest_id FROM gen_contest;
@@ -904,7 +939,7 @@ WITH pt AS MATERIALIZED (
              JOIN task t ON t.task_id = ct.task_id
 ), s AS MATERIALIZED (
     SELECT
-        nextval('submission_submission_id_seq') AS submission_id,
+        uuid_generate_v7() AS submission_id,
         pt.*,
         g.attempt,
         pt.started_at + pt.duration * ((g.attempt - 1 + random()) / pt.attempts) AS submitted_at,

@@ -1,5 +1,5 @@
 type: object
-required: [ id, title, description, team, company, city, status, salary, skills, createdAt, closedAt ]
+required: [ id, title, summary, description, team, company, city, status, salaryFrom, salaryTo, experienceFrom, experienceTo, skills, createdAt, closedAt ]
 properties:
   id:
     type: string
@@ -9,6 +9,11 @@ properties:
     type: string
     minLength: 1
     maxLength: 255
+  summary:
+    type: [ string, "null" ]
+    minLength: 1
+    maxLength: 300
+    description: Short description shown in the vacancy list.
   description:
     type: string
     minLength: 1
@@ -23,10 +28,28 @@ properties:
     description: "`null` for remote positions."
   status:
     $ref: "../../openapi.yaml#/components/schemas/VacancyStatus"
-  salary:
+  salaryFrom:
     type: [ integer, "null" ]
     format: int32
     minimum: 0
+    description: Lower salary bound. Not greater than `salaryTo` when both are set.
+  salaryTo:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    description: Upper salary bound.
+  experienceFrom:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    maximum: 50
+    description: Minimum required experience, in years. `0` means no experience is required.
+  experienceTo:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    maximum: 50
+    description: Maximum expected experience, in years. Both bounds are `null` when experience does not matter.
   skills:
     type: array
     description: Required skills.

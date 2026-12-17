@@ -52,8 +52,8 @@ VALUES ('00000000-0000-0000-0000-00000000d001', 'Kotlin Developer', 'Demo vacanc
 INSERT INTO resume (resume_id, s3key, filename, candidate_id)
 VALUES ('00000000-0000-0000-0000-00000000e001', 'resumes/demo.pdf', 'demo.pdf', '00000000-0000-0000-0000-00000000a002');
 
-INSERT INTO form (form_id, candidate_id)
-VALUES ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-00000000a002');
+INSERT INTO form (form_id, candidate_id, name)
+VALUES ('00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-00000000a002', 'Kotlin Developer');
 
 INSERT INTO application (application_id, candidate_id, vacancy_id, resume_id, form_id, status)
 VALUES ('00000000-0000-0000-0000-00000000f101', '00000000-0000-0000-0000-00000000a002',

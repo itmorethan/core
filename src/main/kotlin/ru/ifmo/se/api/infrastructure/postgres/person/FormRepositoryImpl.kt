@@ -7,7 +7,7 @@ import ru.ifmo.se.api.domain.person.Form
 import ru.ifmo.se.api.domain.person.FormId
 import ru.ifmo.se.api.domain.person.FormRepository
 import ru.ifmo.se.api.domain.person.PersonId
-import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
+import ru.ifmo.se.api.infrastructure.postgres.common.newestFirst
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 
 @Repository
@@ -15,10 +15,13 @@ class FormRepositoryImpl(
     private val repo: JpaFormRepository,
     private val mapper: FormEntityMapper,
 ) : FormRepository {
-    override fun findAllByCandidateId(
+    override fun findActiveByCandidateId(
         candidateId: PersonId,
         pageQuery: PageQuery,
-    ): PageResult<Form> = repo.findAllByCandidateId(candidateId.value, pageQuery.toPageRequest()).toPageResult(mapper::toDomain)
+    ): PageResult<Form> =
+        repo
+            .findAllByCandidateIdAndArchivedAtIsNull(candidateId.value, pageQuery.newestFirst())
+            .toPageResult(mapper::toDomain)
 
     override fun findById(id: FormId): Form? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
 

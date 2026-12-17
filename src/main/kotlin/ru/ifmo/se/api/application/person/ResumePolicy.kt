@@ -42,4 +42,14 @@ class ResumePolicy {
         }
         throw AccessDeniedException("Access is denied. Only the owner or admin can update this resume.")
     }
+
+    fun checkCanDelete(
+        caller: Person,
+        resume: Resume,
+    ) {
+        if (caller.role == PersonRole.ADMIN || resume.candidateId == caller.id) {
+            return
+        }
+        throw AccessDeniedException("Access is denied. Only the owner or admin can delete this resume.")
+    }
 }

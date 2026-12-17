@@ -82,3 +82,30 @@ put:
             $ref: "../../openapi.yaml#/components/schemas/Problem"
     '413':
       $ref: "../../openapi.yaml#/components/responses/PayloadTooLarge"
+delete:
+  tags: [ Applications ]
+  operationId: deleteResume
+  summary: Delete a resume
+  description: |
+    Removes the resume from the candidate's list. Candidates can delete only their own resumes.
+    A resume attached to an application without a decision (any status except `OFFER` and `REJECTED`) cannot be deleted.
+    If only finished applications reference it, the resume is archived instead: it disappears from the list and cannot be
+    used for new applications, while those applications keep showing it.
+  security:
+    - CookieAuth: [ CANDIDATE ]
+    - CookieAuth: [ ADMIN ]
+  responses:
+    '204':
+      description: The resume was deleted or archived.
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
+    '409':
+      description: The resume is attached to an active application.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Problem"

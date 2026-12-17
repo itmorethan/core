@@ -8,6 +8,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import ru.ifmo.se.api.domain.vacancy.WorkFormat
 import ru.ifmo.se.api.infrastructure.postgres.common.BasicEntity
+import java.time.Instant
 import java.util.UUID
 
 @Entity
@@ -18,6 +19,7 @@ class FormEntity(
     override var id: UUID,
     @Column(name = "candidate_id")
     var candidateId: UUID,
+    var name: String?,
     var university: String?,
     var motivation: String?,
     var petProjects: String?,
@@ -25,4 +27,6 @@ class FormEntity(
     @Enumerated(EnumType.STRING)
     var workFormat: WorkFormat?,
     var skillIds: List<UUID>?,
+    var createdAt: Instant,
+    var archivedAt: Instant?,
 ) : BasicEntity()

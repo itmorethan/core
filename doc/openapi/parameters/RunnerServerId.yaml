@@ -1,0 +1,7 @@
+name: runnerServerId
+in: path
+required: true
+description: Identifier of the runner server.
+schema:
+  type: string
+  format: uuid

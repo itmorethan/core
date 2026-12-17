@@ -18,6 +18,9 @@ fun PageQuery.toPageRequest(sortPropertyResolver: (String) -> String = { it }): 
 fun PageQuery.toPageRequest(sortProperty: String): PageRequest =
     PageRequest.of(pageNumber, pageSize, Sort.by(sortOrder.toSpringDirection(), sortProperty))
 
+fun PageQuery.newestFirst(): PageRequest =
+    PageRequest.of(pageNumber, pageSize, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")))
+
 fun <E : Any, D> Page<E>.toPageResult(transform: (E) -> D): PageResult<D> =
     PageResult(
         items = content.map(transform),

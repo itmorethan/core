@@ -5,17 +5,25 @@ import ru.ifmo.se.api.domain.vacancy.VacancyStatus
 
 data class CreateVacancyCommand(
     val title: String,
+    val summary: String?,
     val description: String,
     val city: String?,
-    val salary: Int?,
+    val salaryFrom: Int?,
+    val salaryTo: Int?,
+    val experienceFrom: Int?,
+    val experienceTo: Int?,
     val skillIds: List<SkillId>,
 )
 
 data class UpdateVacancyCommand(
     val title: String,
+    val summary: String?,
     val description: String,
     val city: String?,
-    val salary: Int?,
+    val salaryFrom: Int?,
+    val salaryTo: Int?,
+    val experienceFrom: Int?,
+    val experienceTo: Int?,
     val skillIds: List<SkillId>,
 )
 

@@ -14,4 +14,10 @@ enum class ApplicationStatus {
 
     val hasContestAccess: Boolean
         get() = this == CONTEST || this == INTERVIEW || this == OFFER
+
+    val locksDocuments: Boolean
+        get() = this != NEW
+
+    val isActive: Boolean
+        get() = this != OFFER && this != REJECTED
 }

@@ -10,6 +10,7 @@ body:
   type: text
   content: |-
     {
+      "name": "Backend-разработка",
       "university": "Университет ИТМО",
       "motivation": "Хочу развиваться в backend-разработке распределенных систем",
       "petProjects": "Telegram-бот для автоматизации расписания, сервис очередей",

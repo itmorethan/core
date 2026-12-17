@@ -39,4 +39,14 @@ class FormPolicy {
         }
         throw AccessDeniedException("Access is denied. Only the owner or admin can update this form.")
     }
+
+    fun checkCanDelete(
+        caller: Person,
+        form: Form,
+    ) {
+        if (caller.role == PersonRole.ADMIN || form.candidateId == caller.id) {
+            return
+        }
+        throw AccessDeniedException("Access is denied. Only the owner or admin can delete this form.")
+    }
 }

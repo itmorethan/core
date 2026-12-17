@@ -13,6 +13,8 @@ class ResumeEntityMapper {
             candidateId = PersonId(entity.candidateId),
             s3key = entity.s3key,
             filename = entity.filename,
+            createdAt = entity.createdAt,
+            archivedAt = entity.archivedAt,
         )
 
     fun toEntity(resume: Resume): ResumeEntity =
@@ -21,5 +23,7 @@ class ResumeEntityMapper {
             candidateId = resume.candidateId.value,
             s3key = resume.s3key,
             filename = resume.filename,
+            createdAt = resume.createdAt,
+            archivedAt = resume.archivedAt,
         )
 }

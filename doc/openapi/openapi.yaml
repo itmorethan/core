@@ -119,6 +119,11 @@ tags:
     description: System dictionaries of skills and programming languages.
     parent: Administration
     kind: nav
+  - name: Runner Servers
+    summary: Runner Servers
+    description: Code execution runner server records.
+    parent: Administration
+    kind: nav
   - name: Webhooks
     summary: Webhooks
     description: Events sent to the platform by external services.
@@ -182,6 +187,12 @@ paths:
 
   /api/languages/{languageId}:
     $ref: "./paths/languages/languages.languageId.yaml"
+
+  /api/runner-servers:
+    $ref: "./paths/runner-servers/runner-servers.yaml"
+
+  /api/runner-servers/{runnerServerId}:
+    $ref: "./paths/runner-servers/runner-servers.runnerServerId.yaml"
 
   /api/vacancies:
     $ref: "./paths/vacancies/vacancies.yaml"
@@ -363,6 +374,9 @@ components:
     LanguageId:
       $ref: "./parameters/LanguageId.yaml"
 
+    RunnerServerId:
+      $ref: "./parameters/RunnerServerId.yaml"
+
     VacancyId:
       $ref: "./parameters/VacancyId.yaml"
 
@@ -444,6 +458,9 @@ components:
     Language:
       $ref: "./schemas/domain/Language.yaml"
 
+    RunnerServer:
+      $ref: "./schemas/domain/RunnerServer.yaml"
+
     Vacancy:
       $ref: "./schemas/domain/Vacancy.yaml"
 
@@ -458,6 +475,12 @@ components:
 
     Form:
       $ref: "./schemas/domain/Form.yaml"
+
+    ResumeListItem:
+      $ref: "./schemas/domain/ResumeListItem.yaml"
+
+    FormListItem:
+      $ref: "./schemas/domain/FormListItem.yaml"
 
     WorkFormat:
       $ref: "./schemas/domain/WorkFormat.yaml"

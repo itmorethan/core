@@ -8,7 +8,7 @@ import java.util.UUID
 interface JpaResumeRepository : JpaRepository<ResumeEntity, UUID> {
     fun findAllByCandidateId(candidateId: UUID): List<ResumeEntity>
 
-    fun findAllByCandidateId(
+    fun findAllByCandidateIdAndArchivedAtIsNull(
         candidateId: UUID,
         pageable: Pageable,
     ): Page<ResumeEntity>

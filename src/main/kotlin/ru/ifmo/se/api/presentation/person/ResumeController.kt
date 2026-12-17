@@ -10,6 +10,7 @@ import org.springframework.http.MediaTypeFactory
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.validation.annotation.Validated
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -44,16 +45,16 @@ class ResumeController(
         @AuthenticationPrincipal currentPerson: Person,
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
-    ): ResponseEntity<PageResponse<ResumeResponse>> {
+    ): ResponseEntity<PageResponse<ResumeListItemResponse>> {
         val pageQuery =
             PageQuery(
                 pageNumber = page,
                 pageSize = size,
-                sortBy = "id",
+                sortBy = "createdAt",
                 sortOrder = SortDirection.DESC,
             )
         val pageResult = resumeService.listResumes(currentPerson, pageQuery)
-        return ResponseEntity.ok(pageResult.toPageResponse(size, resumeResponseMapper::toResponse))
+        return ResponseEntity.ok(pageResult.toPageResponse(size, resumeResponseMapper::toListItemResponse))
     }
 
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
@@ -77,6 +78,16 @@ class ResumeController(
     ): ResponseEntity<ResumeResponse> {
         val updated = resumeService.updateResume(currentPerson, ResumeId(resumeId), extractFile(request, file))
         return ResponseEntity.ok(resumeResponseMapper.toResponse(updated))
+    }
+
+    @DeleteMapping("/{resumeId}")
+    @RequiresRole(PersonRole.CANDIDATE, PersonRole.ADMIN)
+    fun deleteResume(
+        @AuthenticationPrincipal currentPerson: Person,
+        @PathVariable resumeId: UUID,
+    ): ResponseEntity<Void> {
+        resumeService.deleteResume(currentPerson, ResumeId(resumeId))
+        return ResponseEntity.noContent().build()
     }
 
     private fun extractFile(

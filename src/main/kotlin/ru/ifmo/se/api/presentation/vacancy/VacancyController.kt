@@ -62,6 +62,7 @@ class VacancyController(
         @RequestParam(required = false) skillIds: List<UUID>?,
         @RequestParam(required = false) city: String?,
         @Min(0) @RequestParam(required = false) minSalary: Int?,
+        @Min(0) @Max(50) @RequestParam(required = false) experience: Int?,
         @RequestParam(required = false) status: VacancyStatus?,
         @RequestParam(required = false) companyId: UUID?,
         @RequestParam(required = false) teamId: UUID?,
@@ -81,6 +82,7 @@ class VacancyController(
                 skillIds = skillIds?.map { SkillId(it) }?.toSet(),
                 city = city,
                 minSalary = minSalary,
+                experienceYears = experience,
                 status = status,
                 companyId = companyId?.let { CompanyId(it) },
                 teamId = teamId?.let { TeamId(it) },
@@ -99,14 +101,18 @@ class VacancyController(
         val command =
             CreateVacancyCommand(
                 title = request.title,
+                summary = request.summary,
                 description = request.description,
                 city = request.city,
-                salary = request.salary,
+                salaryFrom = request.salaryFrom,
+                salaryTo = request.salaryTo,
+                experienceFrom = request.experienceFrom,
+                experienceTo = request.experienceTo,
                 skillIds = request.skillIds.map { SkillId(it) },
             )
 
         val created = vacancyService.createVacancy(currentPerson, command)
-        return ResponseEntity.status(HttpStatus.CREATED).body(vacancyResponseMapper::toResponse.invoke(created))
+        return ResponseEntity.status(HttpStatus.CREATED).body(vacancyResponseMapper.toResponse(created))
     }
 
     @GetMapping("/{vacancyId}")
@@ -128,9 +134,13 @@ class VacancyController(
         val command =
             UpdateVacancyCommand(
                 title = request.title,
+                summary = request.summary,
                 description = request.description,
                 city = request.city,
-                salary = request.salary,
+                salaryFrom = request.salaryFrom,
+                salaryTo = request.salaryTo,
+                experienceFrom = request.experienceFrom,
+                experienceTo = request.experienceTo,
                 skillIds = request.skillIds.map { SkillId(it) },
             )
 

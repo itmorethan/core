@@ -35,6 +35,7 @@ import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
+import java.time.Instant
 
 @Service
 class ApplicationService(
@@ -65,14 +66,18 @@ class ApplicationService(
         }
 
         val resume =
-            resumeRepository.findById(command.resumeId)
+            resumeRepository
+                .findById(command.resumeId)
+                ?.takeIf { it.candidateId == currentPerson.id && !it.isArchived }
                 ?: throw ResumeNotFoundException()
 
         val formId =
             when {
                 command.formId != null -> {
                     val form =
-                        formRepository.findById(command.formId)
+                        formRepository
+                            .findById(command.formId)
+                            ?.takeIf { it.candidateId == currentPerson.id && !it.isArchived }
                             ?: throw FormNotFoundException()
                     form.id
                 }
@@ -82,12 +87,17 @@ class ApplicationService(
                         Form(
                             id = FormId.generate(),
                             candidateId = currentPerson.id,
+                            name =
+                                command.inlineForm.name
+                                    ?.trim()
+                                    ?.takeIf { it.isNotEmpty() },
                             university = command.inlineForm.university,
                             motivation = command.inlineForm.motivation,
                             petProjects = command.inlineForm.petProjects,
                             jobExp = command.inlineForm.jobExp,
                             workFormat = command.inlineForm.workFormat,
                             skillIds = command.inlineForm.skillIds,
+                            createdAt = Instant.now(),
                         )
                     formRepository.save(newForm).id
                 }

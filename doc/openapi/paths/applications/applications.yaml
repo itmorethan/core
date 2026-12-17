@@ -62,6 +62,7 @@ post:
   summary: Apply to a vacancy
   description: |
     Creates an application for the current candidate using either an existing `formId` or an inline `form`.
+    The resume and an existing form must belong to the current candidate and must not be deleted.
     Contest access is granted only after HR screening completes (status `CONTEST`).
   security:
     - CookieAuth: [ CANDIDATE ]
@@ -89,7 +90,7 @@ post:
     '403':
       $ref: "../../openapi.yaml#/components/responses/Forbidden"
     '404':
-      description: The vacancy, resume, or form does not exist.
+      description: The vacancy, resume, or form does not exist, belongs to another candidate, or was deleted.
       content:
         application/problem+json:
           schema:

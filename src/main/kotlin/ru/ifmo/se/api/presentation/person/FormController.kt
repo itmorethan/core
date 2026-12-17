@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.validation.annotation.Validated
+import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -41,16 +42,16 @@ class FormController(
         @AuthenticationPrincipal currentPerson: Person,
         @Min(0) @RequestParam(defaultValue = "0") page: Int,
         @Min(1) @Max(100) @RequestParam(defaultValue = "20") size: Int,
-    ): ResponseEntity<PageResponse<FormResponse>> {
+    ): ResponseEntity<PageResponse<FormListItemResponse>> {
         val pageQuery =
             PageQuery(
                 pageNumber = page,
                 pageSize = size,
-                sortBy = "id",
+                sortBy = "createdAt",
                 sortOrder = SortDirection.DESC,
             )
         val pageResult = formService.listForms(currentPerson, pageQuery)
-        return ResponseEntity.ok(pageResult.toPageResponse(size, formResponseMapper::toResponse))
+        return ResponseEntity.ok(pageResult.toPageResponse(size, formResponseMapper::toListItemResponse))
     }
 
     @PostMapping
@@ -61,6 +62,7 @@ class FormController(
     ): ResponseEntity<FormResponse> {
         val command =
             CreateFormCommand(
+                name = request.name,
                 university = request.university,
                 motivation = request.motivation,
                 petProjects = request.petProjects,
@@ -94,6 +96,7 @@ class FormController(
     ): ResponseEntity<FormResponse> {
         val command =
             UpdateFormCommand(
+                name = request.name,
                 university = request.university,
                 motivation = request.motivation,
                 petProjects = request.petProjects,
@@ -103,5 +106,15 @@ class FormController(
             )
         val updated = formService.updateForm(currentPerson, FormId(formId), command)
         return ResponseEntity.ok(formResponseMapper.toResponse(updated))
+    }
+
+    @DeleteMapping("/{formId}")
+    @RequiresRole(PersonRole.CANDIDATE, PersonRole.ADMIN)
+    fun deleteForm(
+        @AuthenticationPrincipal currentPerson: Person,
+        @PathVariable formId: UUID,
+    ): ResponseEntity<Void> {
+        formService.deleteForm(currentPerson, FormId(formId))
+        return ResponseEntity.noContent().build()
     }
 }

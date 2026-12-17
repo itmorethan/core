@@ -174,6 +174,22 @@ class DataIntegrityExceptionHandler {
                     detail = "Max attempts must be at least 1.",
                 ),
                 ConflictRule(
+                    keywords = listOf("chk_vacancy_salary_range"),
+                    detail = "The lower salary bound must not exceed the upper one.",
+                ),
+                ConflictRule(
+                    keywords = listOf("chk_vacancy_experience_range"),
+                    detail = "The lower experience bound must not exceed the upper one.",
+                ),
+                ConflictRule(
+                    keywords = listOf("chk_form_name"),
+                    detail = "Form name must not be blank.",
+                ),
+                ConflictRule(
+                    keywords = listOf("chk_resume_archived_at", "chk_form_archived_at"),
+                    detail = "Archive time must not precede creation time.",
+                ),
+                ConflictRule(
                     keywords = listOf("vacancy_contest_pkey", "uq_vacancy_contest"),
                     detail = "The contest is already associated with this vacancy.",
                 ),

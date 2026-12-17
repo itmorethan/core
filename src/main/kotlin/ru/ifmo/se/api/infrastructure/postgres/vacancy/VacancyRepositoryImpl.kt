@@ -1,13 +1,17 @@
 package ru.ifmo.se.api.infrastructure.postgres.vacancy
 
+import jakarta.persistence.criteria.Nulls
 import jakarta.persistence.criteria.Predicate
+import org.springframework.data.domain.PageRequest
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Repository
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
+import ru.ifmo.se.api.domain.common.SortDirection
 import ru.ifmo.se.api.domain.contest.ContestId
 import ru.ifmo.se.api.domain.organization.CompanyId
+import ru.ifmo.se.api.domain.person.SkillId
 import ru.ifmo.se.api.domain.vacancy.Vacancy
 import ru.ifmo.se.api.domain.vacancy.VacancyFilter
 import ru.ifmo.se.api.domain.vacancy.VacancyId
@@ -18,6 +22,7 @@ import ru.ifmo.se.api.infrastructure.postgres.common.toPageRequest
 import ru.ifmo.se.api.infrastructure.postgres.common.toPageResult
 import ru.ifmo.se.api.infrastructure.postgres.organization.CompanyEntity
 import ru.ifmo.se.api.infrastructure.postgres.organization.TeamEntity
+import java.time.Instant
 import java.util.UUID
 
 @Repository
@@ -28,21 +33,31 @@ class VacancyRepositoryImpl(
     override fun findById(id: VacancyId): Vacancy? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
 
     override fun findAllById(ids: Iterable<VacancyId>): List<Vacancy> =
-        ids.map { it.value }.takeIf { it.isNotEmpty() }?.let { repo.findAllById(it).map(mapper::toDomain) } ?: emptyList()
+        ids.map { it.value }.takeIf { it.isNotEmpty() }?.let { repo.findAllById(it).map(mapper::toDomain) }
+            ?: emptyList()
 
     override fun findAllSummaries(
         filter: VacancyFilter,
         pageQuery: PageQuery,
     ): PageResult<VacancySummary> {
-        val spec = buildSpecification(filter)
-        val pageable = toPageable(pageQuery)
-        val page = repo.findAll(spec, pageable)
+        val page =
+            if (pageQuery.sortBy == "salary") {
+                val spec = buildSpecification(filter).and(salaryOrder(pageQuery.sortOrder))
+                repo.findAll(spec, PageRequest.of(pageQuery.pageNumber, pageQuery.pageSize))
+            } else {
+                repo.findAll(buildSpecification(filter), toPageable(pageQuery))
+            }
         return page.toPageResult { entity ->
             VacancySummary(
                 id = VacancyId(entity.id),
                 title = entity.title,
+                summary = entity.summary,
                 city = entity.city,
-                salary = entity.salary,
+                salaryFrom = entity.salaryFrom,
+                salaryTo = entity.salaryTo,
+                experienceFrom = entity.experienceFrom,
+                experienceTo = entity.experienceTo,
+                skillIds = entity.skillIds.orEmpty().map { SkillId(it) },
                 status = entity.status,
                 createdAt = entity.createdAt,
                 companyId = CompanyId(entity.team.company.id),
@@ -56,7 +71,6 @@ class VacancyRepositoryImpl(
             when (it) {
                 "id" -> "id"
                 "title" -> "title"
-                "salary" -> "salary"
                 else -> "createdAt"
             }
         }
@@ -67,7 +81,12 @@ class VacancyRepositoryImpl(
 
             filter.search?.takeIf { it.isNotBlank() }?.let { query ->
                 val pattern = "%${query.trim().lowercase()}%"
-                predicates.add(cb.like(cb.lower(root.get("title")), pattern))
+                predicates.add(
+                    cb.or(
+                        cb.like(cb.lower(root.get("title")), pattern),
+                        cb.like(cb.lower(root.get("summary")), pattern),
+                    ),
+                )
             }
 
             filter.city?.takeIf { it.isNotBlank() }?.let { city ->
@@ -75,7 +94,15 @@ class VacancyRepositoryImpl(
             }
 
             filter.minSalary?.let { minSalary ->
-                predicates.add(cb.greaterThanOrEqualTo(root.get("salary"), minSalary))
+                val upperBound = cb.coalesce(root.get<Int>("salaryTo"), root.get<Int>("salaryFrom"))
+                predicates.add(cb.greaterThanOrEqualTo(upperBound, minSalary))
+            }
+
+            filter.experienceYears?.let { years ->
+                val experienceFrom = root.get<Int>("experienceFrom")
+                val experienceTo = root.get<Int>("experienceTo")
+                predicates.add(cb.or(cb.isNull(experienceFrom), cb.lessThanOrEqualTo(experienceFrom, years)))
+                predicates.add(cb.or(cb.isNull(experienceTo), cb.greaterThanOrEqualTo(experienceTo, years)))
             }
 
             filter.status?.let { status ->
@@ -97,10 +124,10 @@ class VacancyRepositoryImpl(
 
             filter.skillIds?.takeIf { it.isNotEmpty() }?.forEach { skillId ->
                 predicates.add(
-                    cb.isNotNull(
+                    cb.isTrue(
                         cb.function(
-                            "array_position",
-                            Int::class.javaObjectType,
+                            "array_contains",
+                            Boolean::class.javaObjectType,
                             root.get<List<UUID>>("skillIds"),
                             cb.literal(skillId.value),
                         ),
@@ -109,6 +136,20 @@ class VacancyRepositoryImpl(
             }
 
             if (predicates.isEmpty()) cb.conjunction() else cb.and(*predicates.toTypedArray())
+        }
+
+    private fun salaryOrder(direction: SortDirection): Specification<VacancyEntity> =
+        Specification { root, query, cb ->
+            val salaryFrom = root.get<Int>("salaryFrom")
+            val salaryTo = root.get<Int>("salaryTo")
+            val order =
+                if (direction == SortDirection.DESC) {
+                    cb.desc(cb.coalesce(salaryTo, salaryFrom), Nulls.LAST)
+                } else {
+                    cb.asc(cb.coalesce(salaryFrom, salaryTo), Nulls.LAST)
+                }
+            query.orderBy(order, cb.desc(root.get<Instant>("createdAt")), cb.asc(root.get<UUID>("id")))
+            cb.conjunction()
         }
 
     @Transactional
@@ -139,6 +180,4 @@ class VacancyRepositoryImpl(
         vacancyId: VacancyId,
         contestId: ContestId,
     ): Boolean = repo.isContestAttached(vacancyId.value, contestId.value)
-
-    override fun countContests(vacancyId: VacancyId): Long = repo.countContestsByVacancyId(vacancyId.value)
 }
