@@ -492,8 +492,9 @@ FROM person p
 WHERE p.role = 'CANDIDATE'
   AND NOT EXISTS (SELECT 1 FROM application a WHERE a.candidate_id = p.person_id);
 
-INSERT INTO resume (resume_id, candidate_id, s3key, filename)
-SELECT resume_id, person_id, 'resumes/' || pg_temp.pick(ARRAY['2024', '2025', '2026']) || '/' || filename, filename
+INSERT INTO resume (resume_id, candidate_id, s3key, filename, created_at)
+SELECT resume_id, person_id, 'resumes/' || pg_temp.pick(ARRAY['2024', '2025', '2026']) || '/' || filename, filename,
+       now() - random() * INTERVAL '540 days'
 FROM (
          SELECT resume_id,
                 person_id,
@@ -522,10 +523,12 @@ WITH core AS (
     FROM all_form_skills
     GROUP BY form_id
 )
-INSERT INTO form (form_id, candidate_id, university, motivation, pet_projects, job_exp, work_format, skill_ids)
+INSERT INTO form (form_id, candidate_id, name, university, motivation, pet_projects, job_exp, work_format, skill_ids,
+                  created_at)
 SELECT
     c.form_id,
     c.person_id,
+    CASE WHEN random() < 0.75 THEN r.title END,
     pg_temp.pick(ARRAY[
         'Университет ИТМО', 'Университет ИТМО', 'Университет ИТМО', 'СПбГУ', 'МГУ им. М. В. Ломоносова', 'МФТИ',
         'НИУ ВШЭ', 'МГТУ им. Баумана', 'СПбПУ Петра Великого', 'НГУ', 'УрФУ', 'КФУ', 'ТПУ', 'СПбГЭТУ «ЛЭТИ»',
@@ -565,8 +568,10 @@ SELECT
         '5 лет в высоконагруженных сервисах', '6 лет, участие в проектировании архитектуры', '2 года фриланса', NULL
         ]),
     pg_temp.pick(ARRAY['OFFICE', 'DISTANT', 'HYBRID', 'HYBRID', NULL]),
-    COALESCE(s.skill_ids, '{}')
+    COALESCE(s.skill_ids, '{}'),
+    now() - random() * INTERVAL '540 days'
 FROM gen_candidate c
+         JOIN gen_role r ON r.n = c.role_n
          LEFT JOIN agg_form_skills s ON s.form_id = c.form_id;
 
 -- Пул вакансий для откликов: role_n = 0 - все вакансии, иначе вакансии конкретной роли
