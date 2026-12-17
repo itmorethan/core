@@ -24,15 +24,14 @@ data class NotificationDraft(
 @Service
 class NotificationDeliveryService(
     private val notificationRepository: NotificationRepository,
-    private val notificationPolicy: NotificationPolicy,
     private val pushPublisher: NotificationPushPublisher,
 ) {
     fun deliver(drafts: Iterable<NotificationDraft>) {
-        val eligible = drafts.filter { notificationPolicy.canReceive(it.recipient.role, it.type) }
-        if (eligible.isEmpty()) return
+        val list = drafts.toList()
+        if (list.isEmpty()) return
 
         val notifications =
-            eligible.map { draft ->
+            list.map { draft ->
                 val isSelfNotification = draft.actorId != null && draft.recipient.id == draft.actorId
                 Notification(
                     id = NotificationId.generate(),
@@ -47,8 +46,7 @@ class NotificationDeliveryService(
             }
 
         val saved = notificationRepository.saveAll(notifications)
-        val toPush = saved.filter { !it.isRead }
-        pushAfterCommit(toPush)
+        pushAfterCommit(saved.filter { !it.isRead })
     }
 
     private fun pushAfterCommit(notifications: List<Notification>) {
