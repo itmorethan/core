@@ -9,6 +9,7 @@ data class VacancyFilter(
     val skillIds: Set<SkillId>? = null,
     val city: String? = null,
     val minSalary: Int? = null,
+    val experienceYears: Int? = null,
     val status: VacancyStatus? = null,
     val companyId: CompanyId? = null,
     val teamId: TeamId? = null,

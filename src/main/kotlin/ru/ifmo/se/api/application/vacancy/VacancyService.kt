@@ -11,6 +11,7 @@ import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.person.PersonRepository
+import ru.ifmo.se.api.domain.person.SkillId
 import ru.ifmo.se.api.domain.person.SkillRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
@@ -71,16 +72,22 @@ class VacancyService(
         val company = companyRepository.findById(team.companyId) ?: throw CompanyNotFoundException()
 
         validateSkillIds(command.skillIds)
+        validateSalaryRange(command.salaryFrom, command.salaryTo)
+        validateExperienceRange(command.experienceFrom, command.experienceTo)
 
         val vacancy =
             Vacancy(
                 id = VacancyId.generate(),
                 title = command.title.trim(),
+                summary = command.summary?.trim()?.takeIf { it.isNotBlank() },
                 description = command.description.trim(),
                 teamId = teamId,
                 city = command.city?.trim()?.takeIf { it.isNotBlank() },
                 status = VacancyStatus.DRAFT,
-                salary = command.salary,
+                salaryFrom = command.salaryFrom,
+                salaryTo = command.salaryTo,
+                experienceFrom = command.experienceFrom,
+                experienceTo = command.experienceTo,
                 skillIds = command.skillIds,
                 createdAt = Instant.now(),
                 closedAt = null,
@@ -103,13 +110,19 @@ class VacancyService(
         vacancyPolicy.checkCanEdit(caller, existing, team)
 
         validateSkillIds(command.skillIds)
+        validateSalaryRange(command.salaryFrom, command.salaryTo)
+        validateExperienceRange(command.experienceFrom, command.experienceTo)
 
         val updated =
             existing.copy(
                 title = command.title.trim(),
+                summary = command.summary?.trim()?.takeIf { it.isNotBlank() },
                 description = command.description.trim(),
                 city = command.city?.trim()?.takeIf { it.isNotBlank() },
-                salary = command.salary,
+                salaryFrom = command.salaryFrom,
+                salaryTo = command.salaryTo,
+                experienceFrom = command.experienceFrom,
+                experienceTo = command.experienceTo,
                 skillIds = command.skillIds,
             )
 
@@ -190,12 +203,30 @@ class VacancyService(
         return VacancyDetails(vacancy = vacancy, team = team, company = company, skills = skills)
     }
 
-    private fun validateSkillIds(skillIds: List<ru.ifmo.se.api.domain.person.SkillId>) {
+    private fun validateSkillIds(skillIds: List<SkillId>) {
         if (skillIds.isEmpty()) return
         val existingSkillIds = skillRepository.findAllById(skillIds).map { it.id }.toSet()
         val missingSkillId = skillIds.firstOrNull { it !in existingSkillIds }
         if (missingSkillId != null) {
             throw VacancyBadRequestException("Skill with id ${missingSkillId.value} does not exist.")
+        }
+    }
+
+    private fun validateSalaryRange(
+        salaryFrom: Int?,
+        salaryTo: Int?,
+    ) {
+        if (salaryFrom != null && salaryTo != null && salaryFrom > salaryTo) {
+            throw VacancyBadRequestException("The lower salary bound must not exceed the upper one.")
+        }
+    }
+
+    private fun validateExperienceRange(
+        experienceFrom: Int?,
+        experienceTo: Int?,
+    ) {
+        if (experienceFrom != null && experienceTo != null && experienceFrom > experienceTo) {
+            throw VacancyBadRequestException("The lower experience bound must not exceed the upper one.")
         }
     }
 }
