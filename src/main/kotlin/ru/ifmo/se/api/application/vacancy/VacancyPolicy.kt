@@ -9,7 +9,6 @@ import ru.ifmo.se.api.domain.vacancy.Vacancy
 import ru.ifmo.se.api.domain.vacancy.VacancyClosedOrArchivedException
 import ru.ifmo.se.api.domain.vacancy.VacancyFilter
 import ru.ifmo.se.api.domain.vacancy.VacancyInvalidTransitionException
-import ru.ifmo.se.api.domain.vacancy.VacancyNoContestAttachedException
 import ru.ifmo.se.api.domain.vacancy.VacancyNotDraftException
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyStatus
@@ -115,7 +114,6 @@ class VacancyPolicy {
         vacancy: Vacancy,
         team: Team,
         targetStatus: VacancyStatus,
-        hasContests: Boolean,
     ) {
         if (vacancy.status == VacancyStatus.CLOSED || vacancy.status == VacancyStatus.ARCHIVE) {
             throw VacancyClosedOrArchivedException()
@@ -125,9 +123,6 @@ class VacancyPolicy {
             VacancyStatus.OPEN -> {
                 if (vacancy.status != VacancyStatus.DRAFT) {
                     throw VacancyInvalidTransitionException()
-                }
-                if (!hasContests) {
-                    throw VacancyNoContestAttachedException()
                 }
                 if (caller.role == PersonRole.ADMIN) return
                 if (caller.role != PersonRole.TEAM_LEAD || caller.id != team.teamleadId || caller.teamId != team.id) {

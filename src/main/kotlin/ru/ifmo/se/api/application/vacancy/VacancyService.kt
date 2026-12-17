@@ -152,9 +152,8 @@ class VacancyService(
     ): VacancyStatusResultDto {
         val existing = vacancyRepository.findById(id) ?: throw VacancyNotFoundException()
         val team = teamRepository.findById(existing.teamId) ?: throw TeamNotFoundException()
-        val hasContests = vacancyRepository.countContests(id) > 0
 
-        vacancyPolicy.checkCanChangeStatus(caller, existing, team, command.status, hasContests)
+        vacancyPolicy.checkCanChangeStatus(caller, existing, team, command.status)
 
         return when (command.status) {
             VacancyStatus.OPEN -> {
