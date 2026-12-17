@@ -32,25 +32,6 @@ interface JpaCoderReportRepository : JpaRepository<CoderReportEntity, UUID> {
         reportDate: LocalDate,
     ): CoderReportEntity
 
-    @Query(
-        value = """
-        SELECT p.person_id AS coderId, d.report_date::date AS reportDate
-        FROM person p
-        CROSS JOIN generate_series(CAST(:from AS date), CAST(:to AS date), interval '1 day') AS d(report_date)
-        LEFT JOIN coder_report cr
-               ON cr.coder_id = p.person_id
-              AND cr.report_date = d.report_date::date
-        WHERE p.role = 'DEVELOPER'
-          AND cr.report_id IS NULL
-        ORDER BY d.report_date, p.person_id
-        """,
-        nativeQuery = true,
-    )
-    fun findMissingReportDatesBetween(
-        from: LocalDate,
-        to: LocalDate,
-    ): List<MissingCoderReportDateProjection>
-
     fun findByCoderIdAndReportDateGreaterThanEqualAndReportDateLessThanEqualOrderByReportDateAsc(
         coderId: UUID,
         from: LocalDate,
