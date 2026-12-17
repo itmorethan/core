@@ -180,6 +180,4 @@ class VacancyRepositoryImpl(
         vacancyId: VacancyId,
         contestId: ContestId,
     ): Boolean = repo.isContestAttached(vacancyId.value, contestId.value)
-
-    override fun countContests(vacancyId: VacancyId): Long = repo.countContestsByVacancyId(vacancyId.value)
 }
