@@ -28,7 +28,7 @@ get:
         default: desc
     - name: search
       in: query
-      description: Case-insensitive substring of the title.
+      description: Case-insensitive substring of the title or the summary.
       schema:
         type: string
     - name: skillIds
@@ -48,11 +48,21 @@ get:
         type: string
     - name: minSalary
       in: query
-      description: Only vacancies with a salary of at least this value.
+      description: Only vacancies that can pay at least this value. Vacancies without a salary are excluded.
       schema:
         type: integer
         format: int32
         minimum: 0
+    - name: experience
+      in: query
+      description: |
+        The candidate's experience in years. Only vacancies whose experience range contains it, including
+        ranges with an open bound and vacancies without experience requirements.
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        maximum: 50
     - name: status
       in: query
       description: |

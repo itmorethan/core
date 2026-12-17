@@ -25,6 +25,7 @@ class VacancyEntity(
     @Column(name = "vacancy_id")
     override var id: UUID,
     var title: String,
+    var summary: String?,
     var description: String,
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id")
@@ -32,7 +33,10 @@ class VacancyEntity(
     var city: String?,
     @Enumerated(EnumType.STRING)
     var status: VacancyStatus,
-    var salary: Int?,
+    var salaryFrom: Int?,
+    var salaryTo: Int?,
+    var experienceFrom: Int?,
+    var experienceTo: Int?,
     var skillIds: List<UUID>?,
     var createdAt: Instant,
     var closedAt: Instant?,

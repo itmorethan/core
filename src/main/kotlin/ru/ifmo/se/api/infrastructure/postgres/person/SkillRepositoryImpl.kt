@@ -21,9 +21,14 @@ class SkillRepositoryImpl(
     override fun findById(id: SkillId): Skill? = repo.findById(id.value).map(mapper::toDomain).orElse(null)
 
     override fun findAllById(ids: Iterable<SkillId>): List<Skill> =
-        ids.map { it.value }.takeIf { it.isNotEmpty() }?.let { repo.findAllById(it).map(mapper::toDomain) } ?: emptyList()
+        ids.map { it.value }.takeIf { it.isNotEmpty() }?.let { repo.findAllById(it).map(mapper::toDomain) }
+            ?: emptyList()
 
-    @Cacheable(value = ["skills_all"], condition = "#search == null || #search.trim().isEmpty()")
+    @Cacheable(
+        value = ["skills_all"],
+        condition = "#search == null || #search.trim().isEmpty()",
+        unless = "#result.isEmpty()",
+    )
     override fun findAll(search: String?): List<Skill> {
         val trimmedSearch = search?.trim()
         val entities =

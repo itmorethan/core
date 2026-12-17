@@ -1,6 +1,10 @@
 type: object
 description: Each text field, if provided, must contain at least one non-whitespace character (empty/blank values violate database constraints and return `409`).
 properties:
+  name:
+    type: [ string, "null" ]
+    maxLength: 100
+    description: Optional label; surrounding whitespace is trimmed and a blank value is stored as `null`.
   university:
     type: [ string, "null" ]
     maxLength: 255

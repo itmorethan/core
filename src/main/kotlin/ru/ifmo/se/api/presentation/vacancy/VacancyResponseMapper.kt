@@ -14,8 +14,13 @@ class VacancyResponseMapper {
         VacancyListItemResponse(
             id = summary.id.value,
             title = summary.title,
+            summary = summary.summary,
             city = summary.city,
-            salary = summary.salary,
+            salaryFrom = summary.salaryFrom,
+            salaryTo = summary.salaryTo,
+            experienceFrom = summary.experienceFrom,
+            experienceTo = summary.experienceTo,
+            skillIds = summary.skillIds.map { it.value },
             status = summary.status,
             createdAt = summary.createdAt,
             companyId = summary.companyId.value,
@@ -26,6 +31,7 @@ class VacancyResponseMapper {
         VacancyResponse(
             id = details.vacancy.id.value,
             title = details.vacancy.title,
+            summary = details.vacancy.summary,
             description = details.vacancy.description,
             team =
                 TeamSummaryResponse(
@@ -40,7 +46,10 @@ class VacancyResponseMapper {
                 ),
             city = details.vacancy.city,
             status = details.vacancy.status,
-            salary = details.vacancy.salary,
+            salaryFrom = details.vacancy.salaryFrom,
+            salaryTo = details.vacancy.salaryTo,
+            experienceFrom = details.vacancy.experienceFrom,
+            experienceTo = details.vacancy.experienceTo,
             skills =
                 details.skills.map {
                     SkillResponse(

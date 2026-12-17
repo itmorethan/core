@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
 import java.util.UUID
 
 interface JpaApplicationRepository :
@@ -17,6 +18,32 @@ interface JpaApplicationRepository :
     fun findAllByResumeId(resumeId: UUID): List<ApplicationEntity>
 
     fun findAllByFormId(formId: UUID): List<ApplicationEntity>
+
+    @Query(
+        """
+        SELECT a.resume.id AS documentId, COUNT(a) AS applicationCount
+        FROM ApplicationEntity a
+        WHERE a.resume.id IN :resumeIds AND a.status IN :statuses
+        GROUP BY a.resume.id
+        """,
+    )
+    fun countByResumeIds(
+        @Param("resumeIds") resumeIds: Collection<UUID>,
+        @Param("statuses") statuses: Collection<ApplicationStatus>,
+    ): List<ApplicationUsageProjection>
+
+    @Query(
+        """
+        SELECT a.form.id AS documentId, COUNT(a) AS applicationCount
+        FROM ApplicationEntity a
+        WHERE a.form.id IN :formIds AND a.status IN :statuses
+        GROUP BY a.form.id
+        """,
+    )
+    fun countByFormIds(
+        @Param("formIds") formIds: Collection<UUID>,
+        @Param("statuses") statuses: Collection<ApplicationStatus>,
+    ): List<ApplicationUsageProjection>
 
     fun findAllByVacancyId(vacancyId: UUID): List<ApplicationEntity>
 

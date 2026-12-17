@@ -15,3 +15,7 @@ class FormBadRequestException(
 class FormLockedException(
     message: String = "Form cannot be updated because it is linked to an application under review.",
 ) : DomainConflictException(message)
+
+class FormInUseException(
+    message: String = "Form cannot be deleted because it is attached to an active application.",
+) : DomainConflictException(message)

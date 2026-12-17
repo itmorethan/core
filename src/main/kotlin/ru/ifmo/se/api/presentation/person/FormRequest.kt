@@ -5,6 +5,8 @@ import ru.ifmo.se.api.domain.vacancy.WorkFormat
 import java.util.UUID
 
 data class FormRequest(
+    @field:Size(max = 100)
+    val name: String? = null,
     @field:Size(max = 255)
     val university: String? = null,
     val motivation: String? = null,

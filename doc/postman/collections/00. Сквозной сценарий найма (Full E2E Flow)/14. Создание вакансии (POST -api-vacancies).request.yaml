@@ -11,9 +11,13 @@ body:
   content: |-
     {
       "title": "Senior Kotlin / Spring Developer",
+      "summary": "Kotlin-сервисы платформы найма: архитектура, ревью и технические интервью.",
       "description": "Разработка сервисов платформы ITMO-Team, участие в проектировании архитектуры и проведении технических интервью.",
       "city": "Санкт-Петербург",
-      "salary": 320000,
+      "salaryFrom": 320000,
+      "salaryTo": 420000,
+      "experienceFrom": 3,
+      "experienceTo": 6,
       "skillIds": []
     }
 scripts:

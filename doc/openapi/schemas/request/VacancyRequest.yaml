@@ -6,16 +6,38 @@ properties:
     type: string
     minLength: 1
     maxLength: 255
+  summary:
+    type: [ string, "null" ]
+    maxLength: 300
+    description: Short description shown in the vacancy list. A blank value is stored as `null`.
   description:
     type: string
     minLength: 1
   city:
     type: [ string, "null" ]
     maxLength: 255
-  salary:
+  salaryFrom:
     type: [ integer, "null" ]
     format: int32
     minimum: 0
+    description: Lower salary bound. Must not exceed `salaryTo` when both are set, otherwise `400`.
+  salaryTo:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    description: Upper salary bound.
+  experienceFrom:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    maximum: 50
+    description: Minimum required experience, in years. Must not exceed `experienceTo` when both are set, otherwise `400`.
+  experienceTo:
+    type: [ integer, "null" ]
+    format: int32
+    minimum: 0
+    maximum: 50
+    description: Maximum expected experience, in years. Both bounds are `null` when experience does not matter.
   skillIds:
     type: array
     description: Identifiers of existing skills from the dictionary.

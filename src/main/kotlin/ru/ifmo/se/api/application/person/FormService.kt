@@ -4,16 +4,18 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
+import ru.ifmo.se.api.domain.common.map
 import ru.ifmo.se.api.domain.person.Form
 import ru.ifmo.se.api.domain.person.FormId
+import ru.ifmo.se.api.domain.person.FormInUseException
 import ru.ifmo.se.api.domain.person.FormLockedException
 import ru.ifmo.se.api.domain.person.FormNotFoundException
 import ru.ifmo.se.api.domain.person.FormRepository
 import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
-import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
 import ru.ifmo.se.common.datasource.WriteDataAccess
+import java.time.Instant
 
 @Service
 class FormService(
@@ -31,12 +33,14 @@ class FormService(
             Form(
                 id = FormId.generate(),
                 candidateId = currentPerson.id,
+                name = command.name.normalizedName(),
                 university = command.university,
                 motivation = command.motivation,
                 petProjects = command.petProjects,
                 jobExp = command.jobExp,
                 workFormat = command.workFormat,
                 skillIds = command.skillIds,
+                createdAt = Instant.now(),
             )
         return formRepository.save(form)
     }
@@ -45,9 +49,13 @@ class FormService(
     fun listForms(
         currentPerson: Person,
         pageQuery: PageQuery,
-    ): PageResult<Form> {
+    ): PageResult<FormOverview> {
         formPolicy.checkCanList(currentPerson)
-        return formRepository.findAllByCandidateId(currentPerson.id, pageQuery)
+        val page = formRepository.findActiveByCandidateId(currentPerson.id, pageQuery)
+        val formIds = page.items.map { it.id }
+        val activeCounts = applicationRepository.countActiveByFormIds(formIds)
+        val lockedIds = applicationRepository.findLockedFormIds(formIds)
+        return page.map { FormOverview(it, activeCounts[it.id] ?: 0, editable = it.id !in lockedIds) }
     }
 
     @ReadOnlyDataAccess
@@ -67,17 +75,18 @@ class FormService(
         formId: FormId,
         command: UpdateFormCommand,
     ): Form {
-        val existing = formRepository.findById(formId) ?: throw FormNotFoundException()
+        val existing = findLiveForm(formId)
         formPolicy.checkCanUpdate(currentPerson, existing)
 
         val applications = applicationRepository.findAllByFormId(formId)
-        val isLocked = applications.any { app -> app.status != ApplicationStatus.NEW }
+        val isLocked = applications.any { app -> app.status.locksDocuments }
         if (isLocked) {
             throw FormLockedException()
         }
 
         val updated =
             existing.copy(
+                name = command.name.normalizedName(),
                 university = command.university,
                 motivation = command.motivation,
                 petProjects = command.petProjects,
@@ -87,4 +96,26 @@ class FormService(
             )
         return formRepository.save(updated)
     }
+
+    @WriteDataAccess
+    @Transactional
+    fun deleteForm(
+        currentPerson: Person,
+        formId: FormId,
+    ) {
+        val form = findLiveForm(formId)
+        formPolicy.checkCanDelete(currentPerson, form)
+
+        val applications = applicationRepository.findAllByFormId(formId)
+        when {
+            applications.any { it.status.isActive } -> throw FormInUseException()
+            applications.isEmpty() -> formRepository.delete(form)
+            else -> formRepository.save(form.copy(archivedAt = Instant.now()))
+        }
+    }
+
+    private fun findLiveForm(formId: FormId): Form =
+        formRepository.findById(formId)?.takeUnless { it.isArchived } ?: throw FormNotFoundException()
+
+    private fun String?.normalizedName(): String? = this?.trim()?.takeIf { it.isNotEmpty() }
 }
