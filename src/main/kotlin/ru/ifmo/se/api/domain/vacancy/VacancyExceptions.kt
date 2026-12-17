@@ -23,7 +23,3 @@ class VacancyClosedOrArchivedException(
 class VacancyInvalidTransitionException(
     message: String = "The transition is not allowed.",
 ) : DomainConflictException(message)
-
-class VacancyNoContestAttachedException(
-    message: String = "The vacancy has no contest attached.",
-) : DomainConflictException(message)

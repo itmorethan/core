@@ -32,6 +32,4 @@ interface VacancyRepository {
         vacancyId: VacancyId,
         contestId: ContestId,
     ): Boolean
-
-    fun countContests(vacancyId: VacancyId): Long
 }

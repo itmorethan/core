@@ -54,14 +54,6 @@ interface JpaVacancyRepository :
         @Param("contestId") contestId: UUID,
     ): Boolean
 
-    @Query(
-        value = "SELECT COUNT(*) FROM vacancy_contest WHERE vacancy_id = :vacancyId",
-        nativeQuery = true,
-    )
-    fun countContestsByVacancyId(
-        @Param("vacancyId") vacancyId: UUID,
-    ): Long
-
     fun countByTeamIdAndStatusAndCreatedAtLessThan(
         teamId: UUID,
         status: VacancyStatus,

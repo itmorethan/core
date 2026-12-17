@@ -7,7 +7,7 @@ put:
   description: |
     Allowed transitions:
     - `DRAFT` → `OPEN` publishes the vacancy, so it appears in the catalogue and accepts
-      applications. At least one contest must be attached.
+      applications. Contests are optional and may be attached before or after publishing.
     - `OPEN` → `CLOSED` stops accepting applications and rejects all applications except those
       with an offer. Rejected candidates are notified by email.
 
@@ -41,7 +41,7 @@ put:
     '404':
       $ref: "../../openapi.yaml#/components/responses/NotFound"
     '409':
-      description: The transition is not allowed or the vacancy has no contest attached.
+      description: The transition is not allowed.
       content:
         application/problem+json:
           schema:
