@@ -5,7 +5,8 @@ import java.time.LocalDate
 
 data class CoderReportTask(
     val coderId: PersonId,
-    val date: LocalDate,
+    val from: LocalDate,
+    val to: LocalDate = from,
 )
 
 interface CoderReportTaskQueue {
