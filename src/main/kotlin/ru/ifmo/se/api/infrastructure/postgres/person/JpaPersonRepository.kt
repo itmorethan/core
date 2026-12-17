@@ -17,6 +17,11 @@ interface JpaPersonRepository :
 
     fun findAllByRoleIn(roles: Collection<PersonRole>): List<PersonEntity>
 
+    fun findAllByCompanyIdAndRole(
+        companyId: UUID,
+        role: PersonRole,
+    ): List<PersonEntity>
+
     fun countByCompanyIdAndRole(
         companyId: UUID,
         role: PersonRole,

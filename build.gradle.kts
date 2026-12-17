@@ -31,7 +31,7 @@ dependencies {
     implementation(libs.uuid.creator)
     implementation(libs.shedlock.spring)
     implementation(libs.shedlock.provider.redis.spring)
-    runtimeOnly(libs.postgresql)
+    implementation(libs.postgresql)
     developmentOnly(libs.spring.boot.docker.compose)
 }
 

@@ -2,11 +2,13 @@ package ru.ifmo.se.api.application.interview
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.interview.InterviewBadRequestException
 import ru.ifmo.se.api.domain.interview.InterviewDecision
 import ru.ifmo.se.api.domain.interview.InterviewFeedback
 import ru.ifmo.se.api.domain.interview.InterviewFeedbackId
 import ru.ifmo.se.api.domain.interview.InterviewFeedbackNotFoundException
+import ru.ifmo.se.api.domain.interview.InterviewFeedbackPublishedEvent
 import ru.ifmo.se.api.domain.interview.InterviewFeedbackRepository
 import ru.ifmo.se.api.domain.interview.InterviewId
 import ru.ifmo.se.api.domain.interview.InterviewNotFoundException
@@ -18,6 +20,7 @@ import ru.ifmo.se.api.domain.person.Person
 import ru.ifmo.se.api.domain.recruitment.ApplicationNotFoundException
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatusChangedEvent
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
@@ -31,6 +34,7 @@ class InterviewFeedbackService(
     private val vacancyRepository: VacancyRepository,
     private val teamRepository: TeamRepository,
     private val interviewFeedbackPolicy: InterviewFeedbackPolicy,
+    private val eventBus: EventBus,
 ) {
     @ReadOnlyDataAccess
     fun getInterviewFeedback(
@@ -80,6 +84,10 @@ class InterviewFeedbackService(
             throw InterviewBadRequestException("The application is already hired.")
         }
 
+        val vacancy =
+            vacancyRepository.findById(interview.vacancyId)
+                ?: throw VacancyNotFoundException()
+
         val targetAppStatus =
             when (command.decision) {
                 InterviewDecision.HIRE -> ApplicationStatus.OFFER
@@ -98,6 +106,33 @@ class InterviewFeedbackService(
                 decision = command.decision,
             )
 
-        return interviewFeedbackRepository.save(feedbackDomain)
+        val saved = interviewFeedbackRepository.save(feedbackDomain)
+
+        eventBus.publish(
+            InterviewFeedbackPublishedEvent(
+                feedbackId = saved.id,
+                interviewId = interviewId,
+                applicationId = application.id,
+                candidateId = interview.candidateId,
+                vacancyTitle = vacancy.title,
+                decision = command.decision,
+                actorId = currentPerson.id,
+            ),
+        )
+        if (application.status != targetAppStatus) {
+            eventBus.publish(
+                ApplicationStatusChangedEvent(
+                    applicationId = application.id,
+                    candidateId = application.candidateId,
+                    vacancyId = application.vacancyId,
+                    vacancyTitle = vacancy.title,
+                    oldStatus = application.status,
+                    newStatus = targetAppStatus,
+                    actorId = currentPerson.id,
+                ),
+            )
+        }
+
+        return saved
     }
 }

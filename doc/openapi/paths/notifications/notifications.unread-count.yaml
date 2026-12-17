@@ -1,0 +1,14 @@
+get:
+  tags: [ Notifications ]
+  operationId: getUnreadNotificationCount
+  summary: Get unread notification count
+  description: Returns the number of unread notifications for the current user.
+  responses:
+    '200':
+      description: Unread notification count.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/UnreadCount"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"

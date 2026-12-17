@@ -2,9 +2,13 @@ package ru.ifmo.se.api.application.organization
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.domain.organization.InvalidTeamMemberException
 import ru.ifmo.se.api.domain.organization.TeamId
 import ru.ifmo.se.api.domain.organization.TeamLeadCannotBeRemovedException
+import ru.ifmo.se.api.domain.organization.TeamMemberAddedEvent
+import ru.ifmo.se.api.domain.organization.TeamMemberRemovedEvent
+import ru.ifmo.se.api.domain.organization.TeamMemberTransferredEvent
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Person
@@ -20,6 +24,7 @@ class TeamMemberService(
     private val teamRepository: TeamRepository,
     private val personRepository: PersonRepository,
     private val teamMemberPolicy: TeamMemberPolicy,
+    private val eventBus: EventBus,
 ) {
     @ReadOnlyDataAccess
     fun listTeamMembers(
@@ -60,7 +65,50 @@ class TeamMemberService(
             throw InvalidTeamMemberException("The person is a candidate, belongs to another company or leads another team.")
         }
 
-        return personRepository.save(person.copy(companyId = team.companyId, teamId = team.id))
+        val previousTeamId = person.teamId
+        val saved = personRepository.save(person.copy(companyId = team.companyId, teamId = team.id))
+
+        if (previousTeamId == null) {
+            eventBus.publish(
+                TeamMemberAddedEvent(
+                    teamId = team.id,
+                    teamName = team.name,
+                    teamleadId = team.teamleadId,
+                    memberId = saved.id,
+                    isHire = false,
+                    actorId = caller.id,
+                ),
+            )
+        } else if (previousTeamId != team.id) {
+            val oldTeam = teamRepository.findById(previousTeamId)
+            if (oldTeam != null) {
+                eventBus.publish(
+                    TeamMemberTransferredEvent(
+                        fromTeamId = oldTeam.id,
+                        fromTeamName = oldTeam.name,
+                        fromTeamleadId = oldTeam.teamleadId,
+                        toTeamId = team.id,
+                        toTeamName = team.name,
+                        toTeamleadId = team.teamleadId,
+                        memberId = saved.id,
+                        actorId = caller.id,
+                    ),
+                )
+            } else {
+                eventBus.publish(
+                    TeamMemberAddedEvent(
+                        teamId = team.id,
+                        teamName = team.name,
+                        teamleadId = team.teamleadId,
+                        memberId = saved.id,
+                        isHire = false,
+                        actorId = caller.id,
+                    ),
+                )
+            }
+        }
+
+        return saved
     }
 
     @WriteDataAccess
@@ -83,5 +131,14 @@ class TeamMemberService(
         }
 
         personRepository.save(person.copy(teamId = null))
+        eventBus.publish(
+            TeamMemberRemovedEvent(
+                teamId = team.id,
+                teamName = team.name,
+                teamleadId = team.teamleadId,
+                memberId = person.id,
+                actorId = caller.id,
+            ),
+        )
     }
 }

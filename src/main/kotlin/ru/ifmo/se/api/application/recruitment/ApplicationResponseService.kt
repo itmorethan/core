@@ -2,6 +2,8 @@ package ru.ifmo.se.api.application.recruitment
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
+import ru.ifmo.se.api.domain.contest.ContestAssignedEvent
 import ru.ifmo.se.api.domain.contest.ContestRepository
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
@@ -19,6 +21,7 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationResponseId
 import ru.ifmo.se.api.domain.recruitment.ApplicationResponseNotFoundException
 import ru.ifmo.se.api.domain.recruitment.ApplicationResponseRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatusChangedEvent
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
 import ru.ifmo.se.api.domain.vacancy.VacancyRepository
 import ru.ifmo.se.common.datasource.ReadOnlyDataAccess
@@ -35,6 +38,7 @@ class ApplicationResponseService(
     private val applicationService: ApplicationService,
     private val applicationResponsePolicy: ApplicationResponsePolicy,
     private val reservationService: ApplicationReservationService,
+    private val eventBus: EventBus,
 ) {
     @WriteDataAccess
     @Transactional
@@ -138,10 +142,32 @@ class ApplicationResponseService(
             }
         if (application.status != nextStatus) {
             applicationRepository.save(application.copy(status = nextStatus))
+            eventBus.publish(
+                ApplicationStatusChangedEvent(
+                    applicationId = application.id,
+                    candidateId = application.candidateId,
+                    vacancyId = application.vacancyId,
+                    vacancyTitle = vacancy.title,
+                    oldStatus = application.status,
+                    newStatus = nextStatus,
+                    actorId = currentPerson.id,
+                ),
+            )
         }
         if (nextStatus == ApplicationStatus.CONTEST) {
             contestRepository.findByVacancyId(application.vacancyId).forEach { contest ->
-                contestRepository.addParticipant(contest.id, application.candidateId)
+                if (!contestRepository.isParticipant(contest.id, application.candidateId)) {
+                    contestRepository.addParticipant(contest.id, application.candidateId)
+                    eventBus.publish(
+                        ContestAssignedEvent(
+                            contestId = contest.id,
+                            contestName = contest.name,
+                            candidateId = application.candidateId,
+                            vacancyId = application.vacancyId,
+                            actorId = currentPerson.id,
+                        ),
+                    )
+                }
             }
         }
         return ApplicationResponseDetails(response = saved, hr = currentPerson)

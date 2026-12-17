@@ -1,0 +1,17 @@
+get:
+  tags: [ Notifications ]
+  operationId: streamNotifications
+  summary: Subscribe to real-time notifications via SSE
+  description: |
+    Opens a Server-Sent Events (`text/event-stream`) connection for the current user.
+    New notifications are pushed as events named `notification` with a JSON `Notification` payload and `id` set to the notification UUID.
+    Keep-alive comments (`: keep-alive`) are sent periodically.
+  responses:
+    '200':
+      description: SSE stream of notification events.
+      content:
+        text/event-stream:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/Notification"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"

@@ -2,12 +2,15 @@ package ru.ifmo.se.api.application.recruitment
 
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import ru.ifmo.se.api.application.common.EventBus
 import ru.ifmo.se.api.application.vacancy.UpdateVacancyStatusCommand
 import ru.ifmo.se.api.application.vacancy.VacancyService
 import ru.ifmo.se.api.domain.common.PageQuery
 import ru.ifmo.se.api.domain.common.PageResult
 import ru.ifmo.se.api.domain.common.map
+import ru.ifmo.se.api.domain.contest.ContestAssignedEvent
 import ru.ifmo.se.api.domain.contest.ContestRepository
+import ru.ifmo.se.api.domain.organization.TeamMemberAddedEvent
 import ru.ifmo.se.api.domain.organization.TeamNotFoundException
 import ru.ifmo.se.api.domain.organization.TeamRepository
 import ru.ifmo.se.api.domain.person.Form
@@ -28,6 +31,7 @@ import ru.ifmo.se.api.domain.recruitment.ApplicationNoOfferException
 import ru.ifmo.se.api.domain.recruitment.ApplicationNotFoundException
 import ru.ifmo.se.api.domain.recruitment.ApplicationRepository
 import ru.ifmo.se.api.domain.recruitment.ApplicationStatus
+import ru.ifmo.se.api.domain.recruitment.ApplicationStatusChangedEvent
 import ru.ifmo.se.api.domain.recruitment.CandidateAlreadyEmployedException
 import ru.ifmo.se.api.domain.recruitment.VacancyNotOpenException
 import ru.ifmo.se.api.domain.vacancy.VacancyNotFoundException
@@ -48,6 +52,7 @@ class ApplicationService(
     private val personRepository: PersonRepository,
     private val applicationPolicy: ApplicationPolicy,
     private val vacancyService: VacancyService,
+    private val eventBus: EventBus,
 ) {
     @WriteDataAccess
     @Transactional
@@ -180,9 +185,33 @@ class ApplicationService(
 
         val updated = application.copy(status = command.status)
         applicationRepository.save(updated)
+        if (application.status != command.status) {
+            eventBus.publish(
+                ApplicationStatusChangedEvent(
+                    applicationId = application.id,
+                    candidateId = application.candidateId,
+                    vacancyId = application.vacancyId,
+                    vacancyTitle = vacancy.title,
+                    oldStatus = application.status,
+                    newStatus = command.status,
+                    actorId = currentPerson.id,
+                ),
+            )
+        }
         if (command.status == ApplicationStatus.CONTEST) {
             contestRepository.findByVacancyId(application.vacancyId).forEach { contest ->
-                contestRepository.addParticipant(contest.id, application.candidateId)
+                if (!contestRepository.isParticipant(contest.id, application.candidateId)) {
+                    contestRepository.addParticipant(contest.id, application.candidateId)
+                    eventBus.publish(
+                        ContestAssignedEvent(
+                            contestId = contest.id,
+                            contestName = contest.name,
+                            candidateId = application.candidateId,
+                            vacancyId = application.vacancyId,
+                            actorId = currentPerson.id,
+                        ),
+                    )
+                }
             }
         }
     }
@@ -230,6 +259,16 @@ class ApplicationService(
                 teamId = team.id,
             )
         val saved = personRepository.save(updatedCandidate)
+        eventBus.publish(
+            TeamMemberAddedEvent(
+                teamId = team.id,
+                teamName = team.name,
+                teamleadId = team.teamleadId,
+                memberId = saved.id,
+                isHire = true,
+                actorId = currentPerson.id,
+            ),
+        )
 
         if (command.closeVacancy) {
             vacancyService.updateStatus(

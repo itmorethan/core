@@ -1,0 +1,19 @@
+get:
+  tags: [ Notifications ]
+  operationId: listNotifications
+  summary: List notifications of the current user
+  description: Returns a paginated list of all notifications of the current user ordered by creation time descending.
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/PageNumber"
+    - $ref: "../../openapi.yaml#/components/parameters/PageSize"
+  responses:
+    '200':
+      description: Paginated list of notifications.
+      content:
+        application/json:
+          schema:
+            $ref: "../../openapi.yaml#/components/schemas/NotificationPage"
+    '400':
+      $ref: "../../openapi.yaml#/components/responses/BadRequest"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"

@@ -1,0 +1,14 @@
+patch:
+  tags: [ Notifications ]
+  operationId: markNotificationAsRead
+  summary: Mark a notification as read
+  description: Marks the specified notification of the current user as read.
+  parameters:
+    - $ref: "../../openapi.yaml#/components/parameters/NotificationId"
+  responses:
+    '204':
+      description: Notification marked as read.
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '404':
+      $ref: "../../openapi.yaml#/components/responses/NotFound"
