@@ -57,4 +57,12 @@ app:
       enabled: true
       delay-ms: 10000
       batch-size: 50
+  event-outbox:
+    enabled: true
+    channel: "domain_event_outbox"
+    batch-size: 50
+    max-retries: 5
+    poll-delay-ms: 5000
+    listen-timeout-ms: 60000
+    reconnect-delay-ms: 5000
 

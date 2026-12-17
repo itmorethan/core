@@ -7,7 +7,3 @@ interface EventBus {
 
     fun publishAll(events: Iterable<Event>) = events.forEach(::publish)
 }
-
-interface InProcessEventBus {
-    fun dispatch(event: Event)
-}
