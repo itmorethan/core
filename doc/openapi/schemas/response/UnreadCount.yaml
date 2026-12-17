@@ -1,0 +1,9 @@
+type: object
+required:
+  - count
+properties:
+  count:
+    type: integer
+    format: int64
+    minimum: 0
+    description: Number of unread notifications for the current user.

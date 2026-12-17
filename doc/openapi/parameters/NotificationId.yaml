@@ -1,0 +1,7 @@
+name: notificationId
+in: path
+required: true
+description: Identifier of the notification.
+schema:
+  type: string
+  format: uuid
