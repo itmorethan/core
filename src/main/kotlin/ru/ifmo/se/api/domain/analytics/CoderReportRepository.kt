@@ -1,14 +1,12 @@
 package ru.ifmo.se.api.domain.analytics
 
 import ru.ifmo.se.api.domain.person.PersonId
-import java.time.LocalDate
 
 interface CoderReportRepository {
-    fun saveAll(reports: List<CoderReport>): List<CoderReport>
-
-    fun findByCoderIdAndReportDateBetween(
+    fun saveAll(
         coderId: PersonId,
-        from: LocalDate,
-        to: LocalDate,
+        reports: List<CoderReport>,
     ): List<CoderReport>
+
+    fun findByCoderId(coderId: PersonId): List<CoderReport>
 }

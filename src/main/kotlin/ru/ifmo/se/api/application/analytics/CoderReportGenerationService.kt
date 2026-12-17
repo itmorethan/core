@@ -49,7 +49,7 @@ class CoderReportGenerationService(
                 )
             }
 
-        return coderReportRepository.saveAll(reports)
+        return coderReportRepository.saveAll(dev.id, reports)
     }
 
     @Transactional

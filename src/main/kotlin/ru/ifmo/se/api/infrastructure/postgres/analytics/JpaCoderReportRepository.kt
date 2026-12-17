@@ -32,9 +32,5 @@ interface JpaCoderReportRepository : JpaRepository<CoderReportEntity, UUID> {
         reportDate: LocalDate,
     ): CoderReportEntity
 
-    fun findByCoderIdAndReportDateGreaterThanEqualAndReportDateLessThanEqualOrderByReportDateAsc(
-        coderId: UUID,
-        from: LocalDate,
-        to: LocalDate,
-    ): List<CoderReportEntity>
+    fun findByCoderIdOrderByReportDateAsc(coderId: UUID): List<CoderReportEntity>
 }
