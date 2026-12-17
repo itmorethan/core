@@ -35,6 +35,8 @@ spring:
 
 
 app:
+  mail:
+    from: noreply@itmo-team.local
   ai-detector:
     gemini:
       api-key: ${GEMINI_API_KEY:}
