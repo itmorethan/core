@@ -1,0 +1,20 @@
+get:
+  tags: [ Runner Servers ]
+  operationId: listRunnerServers
+  summary: List runner servers
+  description: Lists all registered runner server records, ordered by identifier.
+  security:
+    - CookieAuth: [ ADMIN ]
+  responses:
+    '200':
+      description: Registered runner servers.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../openapi.yaml#/components/schemas/RunnerServer"
+    '401':
+      $ref: "../../openapi.yaml#/components/responses/Unauthorized"
+    '403':
+      $ref: "../../openapi.yaml#/components/responses/Forbidden"
